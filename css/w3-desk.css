@@ -102,7 +102,9 @@ html.desk #receipts .rc-all { position: absolute; left: var(--dk-m); right: var(
 
 /* ---------- the opening and the ending ---------- */
 html.desk #hero .stage::before, html.desk #contact .stage::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 600ms ease; }
-html.desk #hero .stage::before { background: radial-gradient(56% 58% at 6% 92%, rgba(var(--shade), .82) 0%, rgba(var(--shade), .6) 40%, rgba(var(--shade), .22) 74%, rgba(var(--shade), 0) 100%); }
+/* the patch runs on below the stage, or its lower edge would cross the picture as a line when the stage lifts off */
+html.desk #hero .stage { overflow: visible; overflow-x: clip; }
+html.desk #hero .stage::before { bottom: -60svh; background: radial-gradient(56% 58svh at 6% 92svh, rgba(var(--shade), .82) 0%, rgba(var(--shade), .6) 40%, rgba(var(--shade), .22) 74%, rgba(var(--shade), 0) 100%); }
 html.desk #contact .stage::before { background: radial-gradient(64% 66% at 8% 12%, rgba(16, 7, 12, .72) 0%, rgba(16, 7, 12, .52) 42%, rgba(16, 7, 12, .18) 76%, rgba(16, 7, 12, 0) 100%); }
 html.desk #hero.is-on .stage::before, html.desk #contact.is-on .stage::before { opacity: 1; }
 html.desk .hero-copy { left: var(--dk-m); width: min(46vw, 760px); top: auto; bottom: clamp(38px, 7.4vh, 84px); }

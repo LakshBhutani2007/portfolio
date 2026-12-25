@@ -910,3 +910,5 @@ html.grains-on .od-text { position: relative; z-index: 1; }
     background-position: 0 calc(100% - 7px);
   }
 }
+/* two headings inside one part of the resume keep the same air as two parts */
+.r-list + .r-h { margin-top: 40px; }

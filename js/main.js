@@ -309,7 +309,16 @@ const ruler = W3 ? document.body.appendChild(Object.assign(document.createElemen
 if (ruler) ruler.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
 const tall = W3 ? document.body.appendChild(Object.assign(document.createElement('div'), { ariaHidden: 'true' })) : null; // the same screen with the bar folded away
 if (tall) tall.style.cssText = 'position:fixed;top:0;left:0;width:0;height:100vh;height:100lvh;visibility:hidden;pointer-events:none';
-let VH = 0, LVH = 0; const pageH = (fresh) => { if (fresh || !VH) { VH = (ruler && ruler.offsetHeight) || innerHeight; LVH = (tall && tall.offsetHeight) || innerHeight; } return VH; };
+// inside its own frame (html.steady, see index.html) the page is built once for a width. Some of those browsers change what 100svh means while their bars slide, and
+// a page rebuilt at that moment jumps: a taller window only shows more of the picture, a shorter one is measured again.
+const STEADY = html.classList.contains('steady'); let steadyW = 0;
+let VH = 0, LVH = 0; const pageH = (fresh) => {
+  if (!fresh && VH) return VH;
+  const h = (ruler && ruler.offsetHeight) || innerHeight; LVH = (tall && tall.offsetHeight) || innerHeight;
+  if (!STEADY) VH = h;
+  else if (!VH || innerWidth !== steadyW || h < VH - 2) { VH = h; steadyW = innerWidth; html.style.setProperty('--H', `${h}px`); }
+  return VH;
+};
 let pinTriggers = [];
 function killPins() { pinTriggers.forEach((t) => t.kill(true)); pinTriggers = []; }
 const hasAfterContent = (s) => !!(s && s.after && s.after.children.length);
@@ -1414,7 +1423,7 @@ function boot() {
   });
 
   const onResize = debounce(() => {
-    const was = VH, bar = W3 && !S.refit && innerWidth === S.vw && Math.abs(pageH(true) - was) < 2; S.refit = false;
+    const was = VH, now = pageH(true), bar = W3 && !S.refit && innerWidth === S.vw && Math.abs(now - was) < 2; S.refit = false; // always measured again: a turned tablet used to skip it when this ran before ScrollTrigger's own refresh
     if (bar) { S.vh = innerHeight; return; } // only the browser's own bar moved: nothing on the page has changed size, so nothing is measured or placed again
     const bp = currentBP(), keep = S.turn; // set when the tablet was turned, or its split changed
     padClass();

@@ -219,9 +219,9 @@ html.cine .stage { -webkit-user-select: none; user-select: none; -webkit-touch-c
    band above the browser bar. So the shade is no longer part of the stage: it is a fixed box exactly as big as the picture (js/w3/page.js). */
 .w3-veil { display: none; }
 @media (max-aspect-ratio: 1/1) {
-  html.veiled:not(.pad) .w3-veil { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
-  html.veiled:not(.pad) .w3-veil i { position: absolute; inset: 0; opacity: 0; }
-  html.veiled:not(.pad) .stage::after, html.veiled:not(.pad) .stage::before { display: none !important; }
+  html.veiled .w3-veil { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+  html.veiled .w3-veil i { position: absolute; inset: 0; opacity: 0; }
+  html.veiled .stage::after, html.veiled .stage::before { display: none !important; }
   .w3-veil { --top: linear-gradient(to bottom, rgba(3,4,8,.66) 0, rgba(3,4,8,.44) 85px, rgba(3,4,8,0) 170px); }
   .w3-veil .v-main { background: linear-gradient(to top, rgba(3,4,8,.95) 0, rgba(3,4,8,.86) 17svh, rgba(3,4,8,.58) 35svh, rgba(3,4,8,.2) 52svh, rgba(3,4,8,0) 66svh), var(--top); }
   .w3-veil .v-hero { background: linear-gradient(to top, rgba(3,4,8,.86) 0, rgba(3,4,8,.8) 6svh, rgba(3,4,8,.6) 25svh, rgba(3,4,8,.2) 53svh, rgba(3,4,8,0) 68svh), var(--top); }
@@ -232,12 +232,37 @@ html.cine .stage { -webkit-user-select: none; user-select: none; -webkit-touch-c
 }
 /* the same on its side: the words keep to the left */
 @media (min-aspect-ratio: 1/1) and (max-height: 499px) {
-  html.veiled:not(.pad) .w3-veil { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
-  html.veiled:not(.pad) .w3-veil i { position: absolute; inset: 0; opacity: 0; }
-  html.veiled:not(.pad) .stage::after, html.veiled:not(.pad) .stage::before { display: none !important; }
+  html.veiled .w3-veil { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+  html.veiled .w3-veil i { position: absolute; inset: 0; opacity: 0; }
+  html.veiled .stage::after, html.veiled .stage::before { display: none !important; }
   .w3-veil { --top: linear-gradient(to bottom, rgba(3,4,8,.66) 0, rgba(3,4,8,.44) 85px, rgba(3,4,8,0) 170px); --side: linear-gradient(to right, rgba(3,4,8,.9) 0%, rgba(3,4,8,.72) 38%, rgba(3,4,8,0) 74%); }
   .w3-veil .v-main, .w3-veil .v-hero, .w3-veil .v-low, .w3-veil .v-bare { background: var(--side), var(--top); }
   .w3-veil .v-end { background: linear-gradient(to top, rgba(20,8,8,.78) 0, rgba(20,8,8,.4) 82px, rgba(20,8,8,0) 150px), linear-gradient(to bottom, rgba(12,5,10,.62) 0, rgba(12,5,10,.46) 31svh, rgba(12,5,10,.26) 47svh, rgba(12,5,10,0) 60svh); }
   html.cine:not(.pad) .stage > .beat-title { z-index: 2; }
   html.cine:not(.pad) .beat-tall::before { bottom: calc(-1 * var(--foot)); background: linear-gradient(to bottom, rgba(3,4,8,0) 0, rgba(3,4,8,.72) 84px, rgba(3,4,8,.82) 66%, rgba(3,4,8,.6) 86%, rgba(3,4,8,0) 100%); }
 }
+/* tablets: Safari on an iPad cuts the stage off in the same place, so their shade is the same fixed box. Shapes as they were in the stage (w3-pad.css). */
+.w3-veil .v-his { background: none; }
+@media (max-aspect-ratio: 1/1) {
+  html:not(.pad) .w3-veil .v-his { background: linear-gradient(to top, rgba(3,4,8,.95) 0, rgba(3,4,8,.86) 17svh, rgba(3,4,8,.58) 35svh, rgba(3,4,8,.2) 52svh, rgba(3,4,8,0) 66svh), var(--top); }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 499px) { html:not(.pad) .w3-veil .v-his { background: var(--side), var(--top); } }
+html.pad .w3-veil { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+html.pad .w3-veil i { position: absolute; inset: 0; opacity: 0; }
+html.pad.veiled .stage::after, html.pad.veiled .stage::before { display: none !important; }
+html.pad .w3-veil .v-main { background: linear-gradient(to top, rgba(3,4,8,.94) 0%, rgba(3,4,8,.8) 16%, rgba(3,4,8,.34) 34%, rgba(3,4,8,0) 48%); }
+html.pad .w3-veil .v-his { background: linear-gradient(to top, rgba(3,4,8,.9) 0%, rgba(3,4,8,.76) 34%, rgba(3,4,8,.62) 56%, rgba(3,4,8,0) 74%); }
+html.pad .w3-veil .v-hero { background: linear-gradient(to top, rgba(3,4,8,.9) 0%, rgba(3,4,8,.84) 30%, rgba(3,4,8,.5) 43%, rgba(3,4,8,0) 58%); }
+html.pad .w3-veil .v-bare { background: linear-gradient(to top, rgba(3,4,8,.92) 0%, rgba(3,4,8,.74) 15%, rgba(3,4,8,.3) 31%, rgba(3,4,8,0) 44%); }
+html.pad .w3-veil .v-low { background: none; }
+html.pad .w3-veil .v-end { background: linear-gradient(to bottom, rgba(3,4,8,.5) 0%, rgba(3,4,8,.36) 35%, rgba(3,4,8,0) 62%); }
+@media (min-aspect-ratio: 1/1) {
+  html.pad .w3-veil .v-main, html.pad .w3-veil .v-bare { background:
+    radial-gradient(ellipse 62% 78% at 8% 92%, rgba(3,4,8,.93) 0%, rgba(3,4,8,.8) 38%, rgba(3,4,8,.36) 70%, rgba(3,4,8,0) 100%),
+    linear-gradient(to top, rgba(3,4,8,.5) 0%, rgba(3,4,8,0) 26%); }
+  html.pad .w3-veil .v-his { background: radial-gradient(ellipse 66% 104% at 6% 78%, rgba(3,4,8,.95) 0%, rgba(3,4,8,.86) 46%, rgba(3,4,8,.4) 76%, rgba(3,4,8,0) 100%); }
+  html.pad .w3-veil .v-hero { background: none; }
+}
+/* the steady frame (index.html): the stages keep the height the page was built with, whatever the browser's bars do to 100svh */
+html.steady.cine .stage { height: var(--H, 100svh); }
+html.steady .chapter.overlap { margin-top: calc(-1 * var(--H, 100svh)); }
