@@ -14,6 +14,9 @@ const GHOST = { dunes: [0, -0.32, 0.6, 0.2], dawn: [-0.1, -0.35, 0.6, 0.2], rods
 export function init(site) {
   const S = site.S, html = document.documentElement, secs = site.secs, grains = document.getElementById('grains');
   const canvas = document.createElement('canvas'); canvas.id = 'world'; canvas.className = 'w3-canvas'; canvas.setAttribute('role', 'img'); grains.before(canvas);
+  // the shade behind the words is as big as the picture and rides with the camera, not with a class
+  const veil = document.createElement('div'), VEIL = { hero: 'hero', receipts: 'bare', portrait: 'low', contact: 'end' }, shades = {}; veil.className = 'w3-veil'; veil.setAttribute('aria-hidden', 'true'); for (const n of ['main', 'hero', 'low', 'bare', 'end']) { const e = document.createElement('i'); e.className = `v-${n}`; veil.appendChild(e); shades[n] = { e, o: 0 }; } grains.after(veil); if (html.classList.contains('cine')) html.classList.add('veiled');
+  const shade = (st) => { const want = {}, add = (sec, k) => { const n = VEIL[sec.id] || 'main'; want[n] = Math.min(1, (want[n] || 0) + k); }; if (st.kind === 'hold') add(st.sec, 1); else { add(st.from, 1 - smooth(remap(st.t, 0.12, 0.44))); add(st.to, smooth(remap(st.t, 0.52, 0.84))); } for (const n in shades) { const v = want[n] || 0, c = shades[n]; if (Math.abs(v - c.o) > 0.004 || (v !== c.o && (v === 0 || v === 1))) { c.o = v; c.e.style.opacity = v.toFixed(3); c.e.style.visibility = v ? '' : 'hidden'; } } };
   const q = new URLSearchParams(location.search), touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
   const w = new World(canvas, { phone: innerWidth < 600, pad: innerWidth >= 600 && /\b(pad|tab)\b/.test(html.className), reduced: site.reduced, ...(q.get('perf') === '1' ? { fixed: false } : {}) }); w.base = './'; w.selfPump = false; bindBeats(secs);
   let keep = w.touch && (w.grade === 0 || (navigator.deviceMemory || 8) <= 3) ? FEW : 99;
@@ -31,6 +34,12 @@ export function init(site) {
     if (keep <= secs.length) for (const id of [...w.insts.keys()]) { let d = 99; secs.forEach((s, j) => { if (MAP[s.id] === id) d = Math.min(d, Math.abs(j - i)); }); if (d > keep) w.job(() => { if (Math.abs(secs.findIndex((s) => MAP[s.id] === id) - lastI) > keep && w.dispose(id)) loaded.delete(id); }); }
   };
   async function next(o) { const id = want.shift(); if (!id || busy) return; busy = id; try { await load(id, o); } finally { busy = null; dirty = true; w.mute(300); } }
+
+  // a first visit: every file of every chapter is asked for at once, a few at a time, so that building never waits for the network
+  const warm = () => { const js = ['photo-grains', 'build3d', ...Object.values(MAP)], pic = ['media/city-night.jpg', 'media/w3/ph-city-d.png', ...['colonnade-relief', 'colonnade-stone', 'colonnade-water', 'planes-puffs', 'numerals-patina', 'numerals-brush', 'numerals-marks', 'ph-paving', 'pond-map', 'hello-photo', 'hello-tone'].map((n) => `media/w3/${n}.webp`), 'media/w3/numerals-shapes.json', 'media/w3/hello-seed.json', 'media/w3/hello-relief.png', ...['stage', 'suit', 'campus', 'delhi', 'medal', 'forest', 'blur'].map((n) => `media/w3/ph-${n}-d.png`), 'media/ranchi-stage.jpg', 'media/suit-night.jpg', 'media/ranchi-campus-sm.jpg', 'media/iit-delhi.jpg', 'media/iitd-medal-sm.jpg', 'media/forest-night.jpg', 'media/motion-blur.jpg'];
+    for (const n of new Set(js)) { const l = document.createElement('link'); l.rel = 'modulepreload'; l.href = new URL(`./${n}.js`, import.meta.url).href; document.head.appendChild(l); }
+    let i = 0; const go = () => { const u = pic[i++]; if (u) fetch(u).then((r) => r.blob()).catch(() => {}).then(go); }; for (let k = 0; k < 4; k++) go(); };
+  if (window.__w3hold && keep > secs.length && !(navigator.connection && navigator.connection.saveData)) warm();
 
   /* behind the eye: the page is covered, so nothing has to wait for a quiet moment. Three chapters at a time, because their downloads overlap */
   const all = [...new Set(secs.map((s) => MAP[s.id]).filter(Boolean))], ahead = all.slice(0, keep > secs.length ? all.length : keep + 2); let lanes = 0, told = -1;
@@ -97,7 +106,7 @@ export function init(site) {
     if (!busy && !want.length && rested > 1500 && !mods) { mods = Object.values(MAP).reduce((c, id) => c.then(() => import(`./${id}.js`)).catch(() => 0), Promise.resolve()); } // code only: a jump then waits for pictures, not scripts
     if (cine) for (const x of secs) { const u = y > x.start + (x.pinDist || 0) - S.vh * (x === rcp ? 0.35 : 0.12) && x !== secs[secs.length - 1]; if (u !== !!x._un) { x._un = u; x.el.classList.toggle('unshade', u); } } // the shade under the words fades before its sheet scrolls off, or its edge shows
     if (rcp) { const o = st.kind === 'hold' ? st.sec === rcp : st.from === rcp; if (o !== rcOpen) { rcOpen = o; rcp.el.classList.toggle('rc-open', o); } }
-    tickBeats(st);
+    tickBeats(st); shade(st);
     ov = damp(ov, S.overlay ? 1 : 0, 7, dt); if (ov > 0.995 && S.overlay) { sleep(false); grains.style.opacity = '1'; grains.style.visibility = gKey = ''; w.idle(ms); return; }
     w.zoom = r.z; const g = Math.max(r.g, ov); gOp = Math.abs(g - gOp) < 0.004 ? g : damp(gOp, g, 14, dt); { const o = gOp.toFixed(3); if (o + !site.engine !== gKey) { gKey = o + !site.engine; grains.style.opacity = o; grains.style.visibility = gOp < 0.004 || !site.engine ? 'hidden' : ''; } } idle = gOp < 0.01 ? idle + dt : 0; sleep(idle > 0.2);
     wander(now, dt, lead(), r.a.s);

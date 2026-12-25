@@ -16,7 +16,7 @@ html.cine .cine-off, html.cine .heap, html.cine .corner { display: none !importa
 /* the stage is as tall as the screen with the browser bar showing; when the bar folds away the words and the veil
    follow the real bottom edge down (dvh), so nothing floats and the picture never shows a seam */
 html.cine { --bar: 0px; --foot: calc(26px + env(safe-area-inset-bottom, 0px)); }
-@supports (height: 100dvh) { html.cine { --bar: calc(100dvh - 100svh); --foot: calc(26px + env(safe-area-inset-bottom, 0px) - var(--bar)); } }
+/* nothing here follows the browser bar any more: a length in dvh changes on every frame while the bar folds, and the whole page was laid out again under the moving finger */
 html.cine .stage { overflow: visible; overflow-x: clip; }
 html.cine .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100svh - 100lvh); height: 66%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 500ms ease;
   background: linear-gradient(to top, rgba(3,4,8,.92) 0%, rgba(3,4,8,.74) 34%, rgba(3,4,8,.3) 70%, rgba(3,4,8,0) 100%); }
@@ -212,4 +212,21 @@ html.cine .stage { -webkit-user-select: none; user-select: none; -webkit-touch-c
   /* menu: the chapters in the same voice as their title cards */
   html.cine .menu-links { margin: auto 0 0; padding-bottom: calc(34px + env(safe-area-inset-bottom, 0px)); gap: 0; } html.cine .menu-inner { min-height: 100%; }
   html.cine .menu-links a { display: inline-block; padding: 7px 0 8px; background: none; font-size: min(17vw, 11.5svh); line-height: .92; font-stretch: 76%; font-weight: 780; letter-spacing: -0.018em; } html.cine .menu-links a:active { color: var(--sodium); }
+}
+
+/* ---------- the shade under the words, on phones held upright ----------
+   Safari cuts a sticky stage off at the small viewport while the fixed picture goes on to the large one, and the gap showed as a bright
+   band above the browser bar. So the shade is no longer part of the stage: it is a fixed box exactly as big as the picture (js/w3/page.js). */
+.w3-veil { display: none; }
+@media (max-aspect-ratio: 1/1) {
+  html.veiled:not(.pad) .w3-veil { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+  html.veiled:not(.pad) .w3-veil i { position: absolute; inset: 0; opacity: 0; }
+  html.veiled:not(.pad) .stage::after, html.veiled:not(.pad) .stage::before { display: none !important; }
+  .w3-veil { --top: linear-gradient(to bottom, rgba(3,4,8,.66) 0, rgba(3,4,8,.44) 85px, rgba(3,4,8,0) 170px); }
+  .w3-veil .v-main { background: linear-gradient(to top, rgba(3,4,8,.95) 0, rgba(3,4,8,.86) 17svh, rgba(3,4,8,.58) 35svh, rgba(3,4,8,.2) 52svh, rgba(3,4,8,0) 66svh), var(--top); }
+  .w3-veil .v-hero { background: linear-gradient(to top, rgba(3,4,8,.86) 0, rgba(3,4,8,.8) 6svh, rgba(3,4,8,.6) 25svh, rgba(3,4,8,.2) 53svh, rgba(3,4,8,0) 68svh), var(--top); }
+  .w3-veil .v-low { background: linear-gradient(to top, rgba(3,4,8,.93) 0, rgba(3,4,8,.84) 5svh, rgba(3,4,8,.56) 19svh, rgba(3,4,8,.2) 32svh, rgba(3,4,8,0) 44svh), var(--top); }
+  .w3-veil .v-bare { background: var(--top); }
+  .w3-veil .v-end { background: linear-gradient(to top, rgba(20,8,8,.78) 0, rgba(20,8,8,.4) 82px, rgba(20,8,8,0) 150px), linear-gradient(to bottom, rgba(12,5,10,.62) 0, rgba(12,5,10,.46) 31svh, rgba(12,5,10,.26) 47svh, rgba(12,5,10,0) 60svh); }
+  .w3-veil::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(to top, rgba(2,2,4,.86) 0, rgba(2,2,4,.42) 45%, rgba(2,2,4,0) 100%); } /* the picture runs out into the browser's own dark bar */
 }

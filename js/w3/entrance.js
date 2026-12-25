@@ -5,7 +5,8 @@
 // once the first chapters stand, and after WAIT seconds it opens whatever is missing.
 // Fires 'w3:enter' on window and sets __w3entered when the desert should begin. Whatever goes wrong, the page opens.
 const html = document.documentElement, box = document.getElementById('ent'), bar = box && box.firstElementChild, T0 = window.__entT0 || performance.now();
-const LOAD = window.__entHard || 8000, HARD = window.__entHard || 14500, WAIT = 12; // LOAD: longest wait for the eye itself; HARD: longest it may stay once it is on screen
+const LOAD = window.__entHard || 8000, HARD = window.__entHard || 22500, WAIT = 19; // LOAD: longest wait for the eye itself; HARD: longest it may stay once it is on screen
+const EARLY = 9; // a swipe before every chapter stands opens only after this many seconds: sooner, and the ride would still be building under the finger
 let fast = false, over = false, entered = false, w = null, eye = null, show = null, cv = null, opened = false, readyT = 0; const off = [];
 try { fast = sessionStorage.getItem('eye-seen') === '1'; sessionStorage.setItem('eye-seen', '1'); } catch (e) { /* no storage: the long version */ }
 const on = (t, ev, f, o = { passive: true }) => { t.addEventListener(ev, f, o); off.push(() => t.removeEventListener(ev, f, o)); };
@@ -27,7 +28,8 @@ function heard(m) { // from the eye
 let num = null, shown = 0, seen = 0; const B = () => window.__w3built || { p: 0 };
 function count() { if (num || over) return; num = document.createElement('b'); num.textContent = '0%'; box.appendChild(num); requestAnimationFrame(() => { if (num) num.className = 'on'; });
   const t = setInterval(() => { const b = B(); shown = Math.min(100, Math.max(shown, shown + (b.p * 100 - shown) * 0.22 + (b.p * 100 > shown ? 0.6 : 0))); if (shown > b.p * 100) shown = Math.max(seen, b.p * 100); seen = shown; if (num) num.textContent = `${Math.round(shown)}%`; }, 60); off.push(() => clearInterval(t)); }
-let lp = -1; const built = () => { const b = B(); if (b.p !== lp) { lp = b.p; send({ k: 'load', p: b.p }); } if (b.may) { send({ k: 'may' }); html.classList.remove('ent-wait'); } if (b.full) send({ k: 'full' }); };
+let lp = -1; const mayGo = () => { const b = B(); return !!b.may && (b.full || (performance.now() - T0) / 1000 > EARLY); };
+const built = () => { const b = B(); if (b.p !== lp) { lp = b.p; send({ k: 'load', p: b.p }); } if (mayGo()) { send({ k: 'may' }); html.classList.remove('ent-wait'); } if (b.full) send({ k: 'full' }); };
 function play() { if (over) return; const o = { fast, born: Math.min(1.2, (performance.now() - T0) / 1000), cap: WAIT }; box.style.cursor = 'none';
   if (w) { w.postMessage({ k: 'play', ...o }); built(); return; }
   show = new mod.Show(eye, { ...o, post: heard }); held.splice(0).forEach((m) => show.input(m)); built(); let last = performance.now(), first = true;
@@ -35,7 +37,7 @@ function play() { if (over) return; const o = { fast, born: Math.min(1.2, (perfo
 
 /* the hand */
 const N = (x, y) => ({ x: (x / innerWidth) * 2 - 1, y: 1 - (y / innerHeight) * 2 }); let td = null, went = false;
-const go = () => { if (B().may && !went) { went = true; send({ k: 'go' }); } }, tap = () => { if (B().may && !went) { went = true; send({ k: 'tap' }); } else send({ k: 'wink' }); };
+const go = () => { if (mayGo() && !went) { went = true; send({ k: 'go' }); } }, tap = () => { if (mayGo() && !went) { went = true; send({ k: 'tap' }); } else send({ k: 'wink' }); };
 function hands() {
   on(window, 'pointermove', (e) => { if (e.pointerType !== 'touch') send({ k: 'p', ...N(e.clientX, e.clientY) }); }); on(document, 'mouseleave', () => send({ k: 'up' }));
   on(window, 'touchstart', (e) => { const t = e.touches[0]; td = [t.clientX, t.clientY, performance.now()]; send({ k: 'p', down: 1, ...N(t.clientX, t.clientY) }); });
@@ -56,6 +58,6 @@ async function start() {
   try { w = new Worker(new URL('./eye3d.js', import.meta.url), { type: 'module' }); w.onerror = back; w.onmessage = ({ data }) => { if (data.k === 'err' && !alive) return back(data.m); alive = true; heard(data); }; const c = canvas().transferControlToOffscreen(); w.postMessage({ k: 'start', cv: c, ...o }, [c]); setTimeout(back, 1500); } catch (e) { back(e); }
 }
 if (box && html.classList.contains('ent')) {
-  window.__w3hold = true; html.classList.add('ent-wait'); off.push(() => html.classList.remove('ent-wait')); addEventListener('w3:built', built); off.push(() => removeEventListener('w3:built', built)); hands(); on(box, 'wheel', (e) => { if (html.classList.contains('ent-wait')) { e.preventDefault(); e.stopPropagation(); } }, { passive: false }); readyT = setInterval(() => { if (html.classList.contains('w3-live')) { clearInterval(readyT); send({ k: 'ready' }); } }, 50); off.push(() => clearInterval(readyT));
+  window.__w3hold = true; html.classList.add('ent-wait'); off.push(() => html.classList.remove('ent-wait')); addEventListener('w3:built', built); off.push(() => removeEventListener('w3:built', built)); hands(); on(box, 'wheel', (e) => { if (html.classList.contains('ent-wait')) { e.preventDefault(); e.stopPropagation(); } }, { passive: false }); readyT = setInterval(() => { if (html.classList.contains('w3-live')) { clearInterval(readyT); send({ k: 'ready' }); } }, 50); { const early = setTimeout(built, Math.max(0, EARLY * 1000 + 60 - (performance.now() - T0))); off.push(() => clearTimeout(early)); } off.push(() => clearInterval(readyT));
   start().catch(bail);
 } else window.__w3entered = true;
