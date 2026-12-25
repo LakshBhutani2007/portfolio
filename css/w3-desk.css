@@ -70,7 +70,10 @@ html.desk .dk-film .film-frame video { -webkit-mask: radial-gradient(ellipse 50%
 .dk-film .film-ui { left: auto; right: 0; bottom: auto; top: 100%; gap: 16px; }
 .dk-film .film-ui .btn { height: 22px; padding: 0; background: radial-gradient(circle, currentColor .9px, transparent 1.3px) repeat-x 0 100% / 5px 3px; color: #d3d6cf; font-size: 14px; font-weight: 520; }
 .dk-film .film-cap .on-hover, .dk-film .film-cap .on-touch { display: none; }
-.dk-film .film-cap { margin-top: 0; color: #c3c6bf; }
+.dk-film .film-cap { margin-top: 0; padding-right: 62px; color: #c3c6bf; }
+#hisaab .dk-sub { white-space: nowrap; }
+@media (max-height: 700px) { .dk .ledger dt, .dk .ledger dd { padding: 1px 0; } .dk-film .film-frame { width: 28vh; } .dk-film .film-ui { right: -14vh; } }
+.dk-beat:not(.is-live) :is(a, button, input, select), .dk-beat :is(a, button, input, select):focus { visibility: visible; } /* so the Tab key can reach a step that is not on stage; desk.js then brings it up */
 
 /* Right now */
 .dk-list { display: grid; gap: clamp(16px, 3.2vh, 34px); } .dk-list .lead { font-size: clamp(27px, min(3vw, 5.2vh), 58px); line-height: 1; font-stretch: 80%; font-weight: 720; letter-spacing: -.014em; max-width: 15em; text-wrap: balance; } .dk-list .body { margin-top: 7px; font-size: clamp(17px, min(1.3vw, 2.3vh), 24px); line-height: 1.4; color: #d3d6cf; }

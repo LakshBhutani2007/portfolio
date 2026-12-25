@@ -6,7 +6,7 @@ import { grainPanel, dust, track, shiftView, solids, EXPOSURE } from './photo-gr
 export default {
   id: 'ph-intro',
   async create(ctx) {
-    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0.006, 0.005, 0.004); const camera = new THREE.PerspectiveCamera(phone ? 50 : 40, 1, 0.1, 220);
     const W = 9, H = (W * 711) / 1260, Y = H / 2 + 0.12, EY = 2.4; // picture 9 m wide, standing on the wet road; the eye level with its horizon
     const D0 = phone ? H / 0.62 / (2 * Math.tan((50 * Math.PI) / 360)) : 8.4; // resting distance

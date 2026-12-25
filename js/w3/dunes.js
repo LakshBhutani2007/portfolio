@@ -5,7 +5,7 @@ import { makeName, SHADE, DUR } from './name3d.js';
 export default {
   id: 'dunes',
   async create(ctx) {
-    const { THREE, phone, smooth, remap, lerp, clamp } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone && a < 1.1); // screens pick their framing by the shape of the frame, live
+    const { THREE, phone, smooth, remap, lerp, clamp } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone && a < 1.1); // screens pick their framing by the shape of the frame, live
     const shapes = fetch(new URL('media/w3/name3d-shapes.json', new URL(ctx.base || './', location.href))).then((r) => r.json());
     const MOON = isTall(innerWidth / innerHeight) ? [-0.17, -0.985] : [-0.42, -0.9]; // behind the name, so its shadow comes down the sand to the lens
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(phone ? 60 : 40, 1, 0.12, 1700);

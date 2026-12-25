@@ -5,7 +5,7 @@ import { grainPanel, dust, track, pose, EXPOSURE } from './photo-grains.js';
 export default {
   id: 'ph-field',
   async create(ctx) {
-    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0.0055, 0.0075, 0.0145); const camera = new THREE.PerspectiveCamera(phone ? 52 : 40, 1, 0.1, 160); const wait = () => new Promise((r) => setTimeout(r));
     const n = (a) => Math.round(a * (phone ? 1 : 1.12)), base = { tone: [0.4, 1.12, 5], lampGain: 0, bloom: 0.36, foot: 0.85, relief: 0.15, carve: true, blend: true, edge: 1.3, under: 0.42, lift: 0.94 };
     const mk = (o) => grainPanel(ctx, { ...base, ...o, pos: [o.at[0], (o.w * o.ar) / 2 + (o.up || 0.06), o.at[1]] });

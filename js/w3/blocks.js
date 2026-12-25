@@ -164,7 +164,7 @@ async function stoneTex(THREE, rest) {
 export default {
   id: 'blocks',
   async create({ THREE, phone, rest, reflector, remap, smooth, damp }) {
-    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.08, 420); camera.rotation.order = 'YXZ'; const pathM = spline(PATH.phone), pathD = spline(PATH.desk), C = new Float64Array(7), rad = Math.PI / 180;
     const half = new Uint16Array(G * G * 4), H16 = THREE.DataUtils.toHalfFloat; const grid = new THREE.DataTexture(half, G, G, THREE.RGBAFormat, THREE.HalfFloatType); grid.magFilter = grid.minFilter = THREE.LinearFilter; grid.needsUpdate = true;
     const stone = await stoneTex(THREE, rest);

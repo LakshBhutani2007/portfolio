@@ -137,7 +137,7 @@ void main(){ vec3 V=cameraPosition-w; float D=length(V); V/=D; vec3 N=normalize(
 export default {
   id: 'colonnade',
   async create({ THREE, phone, rest, reflector, remap, smooth, lerp, clamp, tex }) {
-    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(phone ? 66 : 50, 1, 0.08, 700); const V3 = THREE.Vector3, yieldNow = rest;
     const [tR, tS, tW] = await Promise.all(['relief', 'stone', 'water'].map((n) => tex(`media/w3/colonnade-${n}.webp`, { repeat: true, aniso: n === 'stone' ? 2 : 4 })));
     const BM = [[2.5, 1.9], [-2.2, 1.5], [3.6, 1.6], [0.2, 2.1], [4.4, 1.2], [-1.4, 1.7], [3.0, 1.5], [6.0, 2.2]].map((a) => new THREE.Vector2(...a));
@@ -245,7 +245,7 @@ export default {
         const half = Math.atan(Math.tan((fov * rad1) / 2) * camera.aspect), aim = Math.atan2(-(C.x - cx), Math.max(3, -(C.z - cz))) * (1 - smooth(remap(s, 0.95, 1.35)));
         look.set(PIT(s) * rad1 + ptr.sy * 0.02 * ptr.on, aim - Math.atan(SIDE(s) * Math.tan(half)) - ptr.sx * 0.03 * ptr.on, ROLL(s) * rad1 + Math.sin(time * 0.37) * 0.003 * life); camera.quaternion.setFromEuler(look);
         const fire = remap(s, 0.06, 0.66); U.uH.value = lerp(-3, 40, fire * fire * (1.6 - 0.6 * fire)); U.uRed.value = smooth(remap(s, 0.05, 0.42)) * (1 + 0.04 * Math.sin(time * 2.3) * life); U.uEmb.value = smooth(remap(s, -0.6, 0.05)); U.uT.value = time; U.uPx.value = h; U.uIn.value = smooth(remap(s, 1.1, 1.3));
-        inside = s > 1.36 ? 1 : 0; this.portal.on = s > 1; this.portal.gate = smooth(remap(s, 1.36, 1.47)); inner.visible = eye.visible = s > 1.02; floor.mesh.visible = s < 1.45;
+        inside = s > 1.36 ? 1 : 0; this.portal.on = s > 1; this.portal.gate = smooth(remap(s, 1.42, 1.52)); inner.visible = eye.visible = s > 1.02; floor.mesh.visible = s < 1.45;
         U.uLampK.value = ptr.on * (1 - 0.8 * U.uIn.value); hit(ptr.sx, ptr.sy, U.uLamp.value);
         // drops: fall for 0.45 s, then a ring travels out and the column answers once
         pulse = 0; drop.visible = false; for (let i = 0; i < 4; i++) { const q = queue[i], r = rings[i]; if (!q) { r.z = -1; continue; } const a = clock - q.t0; if (a < 0.45) { r.z = -1; const f = a / 0.45; drop.visible = true; drop.position.set(q.x, 0.05 + 7 * (1 - f * f), q.z); drop.scale.set(1, 3 + 6 * f, 1); } else { r.set(q.x, q.z, a - 0.45, 1); const b = a - 0.45; pulse += (1 - Math.exp(-b * 14)) * Math.exp(-b * 2.1) * 1.3; } }

@@ -5,7 +5,7 @@ import { grainPanel, dust, track, shiftView, solids, leafSet, leafMaterial, lamp
 export default {
   id: 'ph-now',
   async create(ctx) {
-    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(); scene.background = new THREE.Color(0.003, 0.004, 0.009); const camera = new THREE.PerspectiveCamera(phone ? 64 : 54, 1, 0.1, 190); const wait = () => new Promise((r) => setTimeout(r));
     const W = 4.5, H = 6, EX = -0.22, EY = 4.53, DE = 6.7; // the photographer's eye: opposite the vanishing point, level with the horizon
     const panel = await grainPanel(ctx, { photo: 'media/suit-night.jpg', map: 'media/w3/ph-suit-d.png', w: W, pos: [0, H / 2, 0], n: phone ? 96000 : 132000, focus: [0.565, 0.86, 0.17], spot: [0.555, 0.8], drift: [0.05, 0.1], relief: 0.17, carve: true, blend: true, edge: 1.7, eye: DE, reveal: 0.125, lampGain: 2.6, lampLo: 1.1, tone: [0.4, 1.05, 5], foot: 0.85, under: 0.5, from: [-0.5, -0.45, 0.7], bloom: 0.2, spread: 3 });

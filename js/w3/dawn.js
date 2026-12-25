@@ -3,7 +3,7 @@ import { makeLand, flight, keys } from './dunes-land.js';
 export default {
   id: 'dawn',
   async create(ctx) {
-    const { THREE, phone, smooth, remap } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const { THREE, phone, smooth, remap } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(phone ? 60 : 40, 1, 0.12, 1700);
     const sunYaw = phone ? -0.5 : -0.47, litYaw = -0.27, lh = [-Math.sin(litYaw), -Math.cos(litYaw)];
     const L = makeLand(ctx, { seed: 7, center: [0, -95], L1: lh, L2: [-0.95, -0.1], stars: phone ? 3200 : 4600, mw: [0.86, 0.36, 0.36], wind: 1100, foot: 8, sunR: phone ? 0.036 : 0.028 }); const U = L.U; scene.add(L.group); await L.ready;

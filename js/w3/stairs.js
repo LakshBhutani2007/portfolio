@@ -236,7 +236,7 @@ export default {
       const p = new THREE.Points(g, m); p.frustumCulled = false; p.renderOrder = 6; root.add(p); }
 
     // ---- path ----
-    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const xs = PATH_M.map((k) => k[0]), rail = (keys) => [1, 2, 3, 4, 5, 6, 7].map((i) => spline(xs, keys.map((k) => k[i]))), chM = phone || TAB ? rail(PATH_M) : null, chD = !phone || TAB ? rail(PATH_D) : null; let ch = phone ? chM : chD; const D2R = Math.PI / 180, TAU = Math.PI * 2;
     camera.rotation.order = 'YXZ'; camera.view = { enabled: true, fullWidth: 1, fullHeight: 1, offsetX: 0, offsetY: 0, width: 1, height: 1 };
 

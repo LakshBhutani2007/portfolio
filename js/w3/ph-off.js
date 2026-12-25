@@ -5,7 +5,7 @@ import { grainPanel, dust, track, shiftView, solids, leafSet, leafMaterial, bush
 export default {
   id: 'ph-off',
   async create(ctx) {
-    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const { THREE, phone, reflector, remap, smooth, noise } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(); const camera = new THREE.PerspectiveCamera(phone ? 62 : 52, 1, 0.1, 160); const wait = () => new Promise((r) => setTimeout(r));
     const W = 4.4, H = (W * 4) / 3, y = H / 2, EY = 2.95, DE = 6.6; const common = { w: W, tone: [0.5, 1.3, 5], lampGain: 0, bloom: 0.25, reveal: 0.125, foot: 0.8, relief: 0.17, carve: true, blend: true, edge: 1.8, under: 0.45, eye: DE, lift: 1.35, n: phone ? 80000 : 118000 };
     const A = await grainPanel(ctx, { ...common, photo: 'media/forest-night.jpg', map: 'media/w3/ph-forest-d.png', pos: [-0.5, y, 0], rotY: 0.1, focus: [0.585, 0.42, 0.19], spot: [0.57, 0.45], drift: [0.07, 0.11], arrive: 3, src: [0, 3.6, 0], seed: 1 }); await wait();

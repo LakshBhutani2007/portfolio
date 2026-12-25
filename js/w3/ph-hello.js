@@ -6,7 +6,7 @@ const H = 4, W = (H * 559) / 762, PV = [0.04, 0.76, 0.3]; // the picture is 4 m 
 export default {
   id: 'ph-hello',
   async create(ctx) {
-    const { THREE, phone, base, remap, smooth, clamp } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const { THREE, phone, base, remap, smooth, clamp } = ctx; const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const [photo, tone, rel, seed] = await Promise.all([ctx.tex('media/w3/hello-photo.webp', { srgb: true, aniso: 4 }), ctx.tex('media/w3/hello-tone.webp'), ctx.tex('media/w3/hello-relief.png', { mip: false }), fetch(new URL('media/w3/hello-seed.json', new URL(base, location.href))).then((r) => r.json())]);
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(phone ? 50 : 34, 1, 0.1, 120);
     const F = (v) => ({ value: v }), V2 = (x, y) => F(new THREE.Vector2(x, y)), V3 = (x, y, z) => F(new THREE.Vector3(x, y, z)), V4 = (x, y, z, w) => F(new THREE.Vector4(x, y, z, w));

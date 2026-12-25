@@ -162,7 +162,7 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
     this.w = w; this.h = h; this.r.setPixelRatio(1); this.r.setSize(w, h, false); this.mw = w * this.start; this.mh = h * this.start; this._alloc();
     this.mOut.uniforms.R.value.set(w, h); this.mOut.uniforms.pr.value = cd;
   }
-  _tier() { for (const t of TIERS) if (t >= this.q - 1e-3) return t; return 1; }
+  _tier() { const q = this.touch && this.grade === 2 && this.q > this.start * 0.8 ? Math.max(this.q, this.top) : this.q; for (const t of TIERS) if (t >= q - 1e-3) return t; return 1; } // a strong phone takes its largest targets at once, never under the finger
   _alloc() {
     this.al = this.fixed ? 1 : this._tier(); const W = Math.ceil(this.w * this.al), H = Math.ceil(this.h * this.al); this.last = null;
     // the glow keeps one size on every screen: five octaves down from half a css pixel grid, whatever the density
@@ -235,13 +235,13 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
   _fit(i, w, h) { const c = i.camera, a = this.w / this.h; if (i.rw !== w || i.rh !== h) { i.rw = w; i.rh = h; i.resize && i.resize(w, h, a); } if (Math.abs(c.aspect - a) > 1e-4) { c.aspect = a; c.updateProjectionMatrix(); } }
   _f(s, dt, v = 0, w = this.w, h = this.h) { return { s, u: clamp(s), t: this.t, dt, v, ptr: this.ptr, w, h, aspect: this.w / this.h, phone: this.phone, pad: this.pad, reduced: this.reduced, q: this.qr / this.start, zoom: this.zoom }; }
   _blit(m, rt) { this.quad.material = m; this.r.setRenderTarget(rt); this.r.render(this.qs, this.qc); }
-  _scene(inst, slot, s, dt, v, hand) {
+  _scene(inst, slot, s, dt, v, hand, hid) {
     // two scenes at once: both a little softer, and their mirrors take turns
     let q = this.qr; if (!this.fixed) { q *= 1 - 0.17 * smooth(s > 0.5 ? remap(s, 1.02, 1.2) : remap(s, 0, -0.2)); if (inst.soft) q *= inst.soft(s); q = Math.min(this.al, Math.max(0.35, Math.round(q * 48) / 48)); }
     const w = Math.min(slot.main.width, Math.max(2, Math.round(this.w * q))), h = Math.min(slot.main.height, Math.max(2, Math.round(this.h * q))), c = inst.camera;
     this._fit(inst, w, h); if (inst.kick) { c.updateProjectionMatrix(); inst.kick = false; }
     this.jump = inst.at !== this.frame - 1 || Math.abs(s - inst.s) > 0.03; inst.at = this.frame; inst.s = s;
-    inst.update(this._f(s, dt, v, w, h)); this._live(inst); c.updateMatrixWorld();
+    inst.update(this._f(s, dt, v, w, h)); this._live(inst); c.updateMatrixWorld(); if (hid) return; // its camera and its light are up to date, its picture is not seen
     const two = this.touch || this.qr < this.start * 0.8 ? 2 : 1; this.every = hand === 2 ? 4 : hand === 1 ? Math.max(2, two) : two; this.phase = hand === 1 ? 1 : 0; this.hand = !!hand;
     if (inst.pre) inst.pre(this.r); // reflections and other offscreen work
     const m = slot.main; m.viewport.set(0, 0, w, h); this._ms = true; this.r.setRenderTarget(m); this.r.render(inst.scene, c); this._ms = false;
@@ -289,8 +289,8 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
       } else {
         this.ramp = 1; if (b && b.id && !iB) this.lag = k; else if (b && a && a.id && !iA) this.lag = k - 1; kk = b ? clamp(k - this.lag) : 0; this.lag = b ? this.lag - Math.sign(this.lag) * Math.min(Math.abs(this.lag), dt * 1.4) : 0;
         const two = kk > 0.0005 && kk < 0.9995 && iA && iB;
-        if (iA && kk < 0.9995) { A = slotOf(a.id, iB ? this.slots.find((s) => s.id === b.id) || null : null); this._scene(iA, A, a.s, dt, v, two ? 2 : 0); }
-        if (iB && kk > 0.0005) { B = slotOf(b.id, A); this._scene(iB, B, b.s, dt, v, two ? 1 : 0); }
+        if (iA && kk < 0.9995) { A = slotOf(a.id, iB ? this.slots.find((s) => s.id === b.id) || null : null); this._scene(iA, A, a.s, dt, v, two ? 2 : 0, two && this._hid(0, iA, A, `${a.id}>${b.id}`, kk, iA)); }
+        if (iB && kk > 0.0005) { B = slotOf(b.id, A); this._scene(iB, B, b.s, dt, v, two ? 1 : 0, two && this._hid(1, iB, B, `${a.id}>${b.id}`, kk, iA)); }
         this.last = kk >= 0.5 ? B || this.last : A || this.last;
       }
     }
@@ -301,18 +301,26 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
     this._blit(this.mOut, null); this.drew = !!(A || B);
   }
 
+  // while one light becomes the other, the picture we leave is gone long before the end and the one we enter shows late (the same sums as m in the shader):
+  // whichever of the two is not on the screen at all is not drawn. Only when the frame before was this very cut, so its slot and its light are known.
+  // is one of the two pictures of a cut completely covered in this frame? Then its camera still moves, but it is not drawn. n: 0 the one we leave, 1 the one we enter
+  _hid(n, inst, slot, pair, k, from) {
+    if (slot.id !== inst.id || slot.i !== inst || this.ramp !== 1) return false; const P = from && from.portal; if (P && P.on) return n ? P.gate < 0.05 : this.past === pair;
+    const C = CUTS[pair]; if (C && C.veil) return n ? k < 0.13 : k > 0.87; if (this.pair !== pair) return false; if (n) return k < 0.22;
+    const f = this.mOut.uniforms.fo.value; return k * 1.55 - 0.74 > 0.4 * (Math.hypot(Math.max(f.x, 1 - f.x) * (this.w / this.h), Math.max(f.y, 1 - f.y)) + 0.12);
+  }
   // which cut this frame is in, and everything it needs from the two cameras
   _cut(u, A, B, k) {
-    u.md.value = 0; u.ph.value.w = 0; if (!A || !B || this.ramp !== 1 || !A.i || !B.i || !A.i.camera || !B.i.camera || k <= 0.0005 || k >= 0.9995) return;
+    this.pair = this.past = ''; u.md.value = 0; u.ph.value.w = 0; if (!A || !B || this.ramp !== 1 || !A.i || !B.i || !A.i.camera || !B.i.camera || k <= 0.0005 || k >= 0.9995) return;
     const P = A.i.portal; if (P && P.on) {
       const e = A.i.camera.matrixWorld.elements, z = (e[12] - P.o.x) * P.n.x + (e[13] - P.o.y) * P.n.y + (e[14] - P.o.z) * P.n.z; // metres in front of it
-      if (z < 0.02 - P.depth) { u.k.value = 1; return; } u.ph.value.set(P.hx, P.hy, P.r, z > 0.05 ? 1 : 2); this._hole(u.p1.value, A.i.camera, P, 0); this._hole(u.p2.value, A.i.camera, P, P.depth);
+      if (z < 0.02 - P.depth) { u.k.value = 1; this.past = `${A.id}>${B.id}`; return; } u.ph.value.set(P.hx, P.hy, P.r, z > 0.05 ? 1 : 2); this._hole(u.p1.value, A.i.camera, P, 0); this._hole(u.p2.value, A.i.camera, P, P.depth);
       u.pz.value.set(P.gate, clamp((z + P.depth) / P.from), P.rim || 16); u.lc.value.set(...P.color); return;
     }
     const C = CUTS[`${A.id}>${B.id}`]; if (!C) return;
     if (C.veil) { u.md.value = 3; u.fo.value.set(0.5, 0.5); u.vc.value.set(...C.veil, C.glow); u.vl.value.set(...C.flow, C.lean, 0); u.vs.value.set(...C.size, C.sand, 0); return; }
     // tint: the place itself glows there, no lamp has to be drawn
-    const own = (g, uv) => (C.tint ? { uv, r: 0.05, c: C.tint, disc: 0 } : g), a = own(A.i.glowOut, A.i.cutOut), b = own(B.i.glowIn, B.i.cutIn); if (!a || !b) return; const ra = this._spot(u.LA.value, A.i.camera, a), rb = this._spot(u.LB.value, B.i.camera, b); if (ra < 0 || rb < 0) return;
+    const own = (g, uv) => (C.tint ? { uv, r: 0.05, c: C.tint, disc: 0 } : g), a = own(A.i.glowOut, A.i.cutOut), b = own(B.i.glowIn, B.i.cutIn); if (!a || !b) return; const ra = this._spot(u.LA.value, A.i.camera, a), rb = this._spot(u.LB.value, B.i.camera, b); if (ra < 0 || rb < 0) return; this.pair = `${A.id}>${B.id}`;
     const e = smooth(remap(k, 0.08, 0.88)), up = smooth(remap(k, 0, 0.42)), down = 1 - smooth(remap(k, 0.47, 1)); u.md.value = 2; u.fo.value.set(lerp(u.LA.value.x, u.LB.value.x, e), lerp(u.LA.value.y, u.LB.value.y, e));
     u.lk.value.set(lerp(Math.min(ra, 0.12), Math.min(rb, 0.12), smooth(remap(k, 0.3, 0.85))) + C.light * up * down, (b.disc ?? 1) * smooth(remap(k, 0, 0.2)) * lerp(a.disc ?? 1, 1, smooth(remap(k, 0.22, 0.46))) * (1 - smooth(remap(k, 0.54, 0.84))), up * down, 0); const m = smooth(remap(k, 0.25, 0.75)); u.lc.value.set(lerp(a.c[0], b.c[0], m), lerp(a.c[1], b.c[1], m), lerp(a.c[2], b.c[2], m));
   }
@@ -362,7 +370,7 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
     const steady = med > 30.5 && med < 36 && p80 - p10 < 4.5, id = this.lead; // 33 ms like a clock: either the system caps us at 30 (Low Power Mode) or every frame just misses. Only a test can tell.
     if (this.trial) { const q0 = this.trial; this.trial = 0; if (steady) { this.cap = true; this.q = q0; return; } this.q = Math.min(q0, this.q * 1.25); this.found.set(id, this.q); return; }
     if (med < 27) this.cap = false;
-    if (steady) { this.good = 0; if (!this.cap && moving && this.q > this.min) { this.trial = this.q; this.q = Math.max(this.min, this.q * 0.62); } return; }
+    if (steady) { this.good = 0; if (!this.cap && !moving && this.q > this.min) this.ask = 7; return; }
     if (this.touch && !this.half && this.vs < 13 && (med > lim || late > 0.2) && this.q <= (beat < 14 ? Math.max(this.min, this.start * 0.8) : this.min) + 0.01 && ++this.lates >= 2) { // fewer pixels did not help: a slower even beat here, with some of the pixels back
       this.half = 1; this.lates = this.good = this.raised = 0; if (id) { this.halves.add(id); this.ceil.delete(id); this.found.delete(id); } this.q = Math.max(this.q, Math.min(this.start * 0.9, this.q * 1.2)); return;
     }
@@ -370,6 +378,12 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
       if (late > (this.touch ? 0.1 : 0.2)) { this.good = 0; if (this.vs < 10.2) this.half = 1; else if (this.q > Math.max(this.min, this.start * 0.8)) { this.q = Math.max(this.min, this.start * 0.8, this.q * 0.92); this.raised = 0; if (id) { this.ceil.set(id, this.q); this.found.set(id, this.q); } } return; }
     } else if (med > lim || late > (moving ? 0.12 : 0.3)) { /* one frame in eight arriving late is already a stumble the eye sees while things move */ this.good = 0; if (this.cap && med < 36) return; if (this.raised && id) this.ceil.set(id, this.raised); this.raised = 0; this.q = Math.max(this.min, this.q * clamp(Math.sqrt(goal / Math.max(med, goal * 1.14)), med > 34 ? 0.64 : 0.78, 0.94)); if (id) this.found.set(id, this.q); return; }
     if (late < 0.05 && ++this.good >= 5) { this.good = 0; const top = Math.min(this.top, (id && this.ceil.get(id)) || 1); if (this.q < top - 0.005) { this.raised = this.q; this.q = Math.min(top, this.q * 1.06); if (id && this.found.has(id)) this.found.set(id, this.q); } }
+  }
+  // is 33 ms the system's cap or our own weight? Asked only at rest: a few ticks are left undrawn. If they stay at 33 ms it is the cap, if not the picture gets lighter
+  probe(ms, calm) {
+    if (!this.ask) return false; if (!calm) { this.ask = 0; return false; }
+    if (--this.ask < 4) this.least = Math.min(this.ask === 3 ? 99 : this.least, ms); if (this.ask) return true;
+    if (this.least > 30.5) this.cap = true; else { this.q = Math.max(this.min, this.q * 0.8); if (this.lead) this.found.set(this.lead, this.q); } this.mute(120); return true;
   }
   // the same question while nothing is being drawn (loading, a dialog open): then 33 ms can only be the system's cap
   idle(ms) { if (this.fixed || !(ms > 0) || ms > 60) { this.idleN = 0; return; } this._beat(ms); if (ms > 30.5 && ms < 36) { if (++this.idleN > 20) this.cap = true; } else this.idleN = 0; this.rn = 0; }

@@ -230,3 +230,14 @@ html.cine .stage { -webkit-user-select: none; user-select: none; -webkit-touch-c
   .w3-veil .v-end { background: linear-gradient(to top, rgba(20,8,8,.78) 0, rgba(20,8,8,.4) 82px, rgba(20,8,8,0) 150px), linear-gradient(to bottom, rgba(12,5,10,.62) 0, rgba(12,5,10,.46) 31svh, rgba(12,5,10,.26) 47svh, rgba(12,5,10,0) 60svh); }
   .w3-veil::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(to top, rgba(2,2,4,.86) 0, rgba(2,2,4,.42) 45%, rgba(2,2,4,0) 100%); } /* the picture runs out into the browser's own dark bar */
 }
+/* the same on its side: the words keep to the left */
+@media (min-aspect-ratio: 1/1) and (max-height: 499px) {
+  html.veiled:not(.pad) .w3-veil { display: block; position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; }
+  html.veiled:not(.pad) .w3-veil i { position: absolute; inset: 0; opacity: 0; }
+  html.veiled:not(.pad) .stage::after, html.veiled:not(.pad) .stage::before { display: none !important; }
+  .w3-veil { --top: linear-gradient(to bottom, rgba(3,4,8,.66) 0, rgba(3,4,8,.44) 85px, rgba(3,4,8,0) 170px); --side: linear-gradient(to right, rgba(3,4,8,.9) 0%, rgba(3,4,8,.72) 38%, rgba(3,4,8,0) 74%); }
+  .w3-veil .v-main, .w3-veil .v-hero, .w3-veil .v-low, .w3-veil .v-bare { background: var(--side), var(--top); }
+  .w3-veil .v-end { background: linear-gradient(to top, rgba(20,8,8,.78) 0, rgba(20,8,8,.4) 82px, rgba(20,8,8,0) 150px), linear-gradient(to bottom, rgba(12,5,10,.62) 0, rgba(12,5,10,.46) 31svh, rgba(12,5,10,.26) 47svh, rgba(12,5,10,0) 60svh); }
+  html.cine:not(.pad) .stage > .beat-title { z-index: 2; }
+  html.cine:not(.pad) .beat-tall::before { bottom: calc(-1 * var(--foot)); background: linear-gradient(to bottom, rgba(3,4,8,0) 0, rgba(3,4,8,.72) 84px, rgba(3,4,8,.82) 66%, rgba(3,4,8,.6) 86%, rgba(3,4,8,0) 100%); }
+}

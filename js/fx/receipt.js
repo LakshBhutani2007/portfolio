@@ -562,7 +562,7 @@ export async function init(site) {
       sync();
     }, 260);
   };
-  window.addEventListener('resize', relayout, { passive: true });
+  let rw = innerWidth; window.addEventListener('resize', (e) => { if (e.isTrusted && innerWidth < 600 && innerWidth === rw) return; rw = innerWidth; relayout(); }, { passive: true }); // on a phone only the browser's bar moved
   if (window.ScrollTrigger && window.ScrollTrigger.addEventListener) window.ScrollTrigger.addEventListener('refresh', relayout);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(relayout);
 

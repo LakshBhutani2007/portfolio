@@ -625,7 +625,7 @@ export function init(site) {
     if (hb > sr.bottom - pb + 1) wrap.classList.add('hl-tight');
   }
   let rt = 0;
-  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { fit(); measure(); placeTape(); }, 180); }, { passive: true });
+  let rw = innerWidth; window.addEventListener('resize', (e) => { if (e.isTrusted && innerWidth < 600 && innerWidth === rw) return; rw = innerWidth; clearTimeout(rt); rt = setTimeout(() => { fit(); measure(); placeTape(); }, 180); }, { passive: true });
   measure();
   render();
   fit();

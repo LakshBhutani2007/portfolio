@@ -16,7 +16,7 @@ html.pad .nav-home { padding: 12px 0; }
 html.pad .nav-links { gap: 14px; }
 html.pad .nav-links a { display: inline-block; padding: 12px 10px 10px; background-origin: content-box; background-clip: content-box; }
 html.pad .nav-resume { margin-left: 4px; } html.pad .nav-links li:last-child { margin-right: -10px; }
-html.cine.pad .nav::before { height: 84px; opacity: .6; } /* never over the chapter title */
+html.cine.pad .nav::before { height: 84px; opacity: .92; } /* never over the chapter title */
 html.w3.pad .chapter .block, html.w3.pad .rz-card { text-shadow: 0 0 26px rgba(3,4,8,.55); }
 
 /* ---------- touch targets ---------- */
@@ -28,7 +28,7 @@ html.pad .close { padding: 14px 6px; }
 /* ---------- the veil under the words ---------- */
 html.cine.pad .stage::after { height: 48%; background: linear-gradient(to top, rgba(3,4,8,.94) 0%, rgba(3,4,8,.8) 34%, rgba(3,4,8,.34) 70%, rgba(3,4,8,0) 100%); }
 html.cine.pad #hisaab .stage::after { height: 74%; background: linear-gradient(to top, rgba(3,4,8,.9) 0%, rgba(3,4,8,.76) 46%, rgba(3,4,8,.62) 76%, rgba(3,4,8,0) 100%); }
-html.cine.pad #receipts .beat-title { text-shadow: 0 0 34px rgba(3,4,8,.8), 0 0 8px rgba(3,4,8,.4); }
+html.cine.pad #tier .beat-title, html.cine.pad #receipts .beat-title { text-shadow: 0 0 34px rgba(3,4,8,.8), 0 0 8px rgba(3,4,8,.4); }
 @media (min-aspect-ratio: 1/1) {
   html.cine.pad .stage::after { height: 100%; background:
     radial-gradient(ellipse 62% 78% at 8% 92%, rgba(3,4,8,.93) 0%, rgba(3,4,8,.8) 38%, rgba(3,4,8,.36) 70%, rgba(3,4,8,0) 100%),
@@ -177,3 +177,5 @@ html.cine.pad #tier .beat-title .lead { text-shadow: 0 0 20px rgba(3,4,8,.8); }
 @media (min-aspect-ratio: 1/1) { html.cine.pad #tier .beat-title .lead { max-width: none; } html.cine.pad #tier .beat-title { transform: translate3d(0, calc((1 - var(--dock)) * 45svh), 0) scale(calc((1 + (1 - var(--dock)) * var(--grow, .5) * .8) * var(--land, 1))); } }
 /* upright, the camera passes right over the white letters: a shade keeps the opening words readable */
 @media (max-aspect-ratio: 1/1) { html.cine.pad #hero .stage::after { height: 58%; background: linear-gradient(to top, rgba(3,4,8,.9) 0%, rgba(3,4,8,.84) 52%, rgba(3,4,8,.5) 74%, rgba(3,4,8,0) 100%); } html.cine.pad #hero.is-on .stage::after { opacity: 1; } }
+
+@media (min-width: 800px) and (max-width: 899px) { html.pad .nav-links { gap: 8px; } } /* the changing words after the name keep their distance */

@@ -222,7 +222,7 @@ async function glyphs(THREE) { // 26 capitals in the site's own condensed face, 
 export default {
   id: 'planes',
   async create({ THREE, renderer: R, phone, noise, tex, remap, smooth, damp, clamp }) {
-    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone), yieldNow = () => new Promise((r) => setTimeout(r)); // tablets pick their framing by the shape of the frame, live
+    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone), yieldNow = () => new Promise((r) => setTimeout(r)); // tablets pick their framing by the shape of the frame, live
     const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(60, 1, 0.12, 900); camera.rotation.order = 'YXZ'; const pT = spline(PATH.tall), pW = spline(PATH.wide), C = new Float64Array(7), rad = Math.PI / 180, V3 = THREE.Vector3, V4 = THREE.Vector4, u = (v) => ({ value: v });
     const rnd = ((s) => () => ((s = (s * 16807) % 2147483647) / 2147483647))(70010);
     const [pu, gl] = await Promise.all([tex('media/w3/planes-puffs.webp', { mip: true, aniso: 1 }), glyphs(THREE)]);

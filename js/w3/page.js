@@ -15,15 +15,15 @@ export function init(site) {
   const S = site.S, html = document.documentElement, secs = site.secs, grains = document.getElementById('grains');
   const canvas = document.createElement('canvas'); canvas.id = 'world'; canvas.className = 'w3-canvas'; canvas.setAttribute('role', 'img'); grains.before(canvas);
   // the shade behind the words is as big as the picture and rides with the camera, not with a class
-  const veil = document.createElement('div'), VEIL = { hero: 'hero', receipts: 'bare', portrait: 'low', contact: 'end' }, shades = {}; veil.className = 'w3-veil'; veil.setAttribute('aria-hidden', 'true'); for (const n of ['main', 'hero', 'low', 'bare', 'end']) { const e = document.createElement('i'); e.className = `v-${n}`; veil.appendChild(e); shades[n] = { e, o: 0 }; } grains.after(veil); if (html.classList.contains('cine')) html.classList.add('veiled');
-  const shade = (st) => { const want = {}, add = (sec, k) => { const n = VEIL[sec.id] || 'main'; want[n] = Math.min(1, (want[n] || 0) + k); }; if (st.kind === 'hold') add(st.sec, 1); else { add(st.from, 1 - smooth(remap(st.t, 0.12, 0.44))); add(st.to, smooth(remap(st.t, 0.52, 0.84))); } for (const n in shades) { const v = want[n] || 0, c = shades[n]; if (Math.abs(v - c.o) > 0.004 || (v !== c.o && (v === 0 || v === 1))) { c.o = v; c.e.style.opacity = v.toFixed(3); c.e.style.visibility = v ? '' : 'hidden'; } } };
+  const veil = document.createElement('div'), VEIL = { hero: 'hero', receipts: 'bare', portrait: 'low', contact: 'end' }, shades = {}; veil.className = 'w3-veil'; veil.setAttribute('aria-hidden', 'true'); for (const n of ['main', 'hero', 'low', 'bare', 'end']) { const e = document.createElement('i'); e.className = `v-${n}`; e.style.visibility = 'hidden'; veil.appendChild(e); shades[n] = { e, o: 0 }; } grains.after(veil); if (html.classList.contains('cine')) html.classList.add('veiled');
+  const shade = (st) => { const want = {}, add = (sec, k) => { const n = VEIL[sec.id] || 'main'; want[n] = Math.min(1, (want[n] || 0) + k); }; if (st.kind === 'hold') add(st.sec, 1); else { add(st.from, 1 - smooth(remap(st.t, 0.12, 0.44))); add(st.to, smooth(remap(st.t, 0.52, 0.84))); } for (const n in shades) { const v = want[n] || 0, c = shades[n]; if (Math.abs(v - c.o) > 0.004 || (v !== c.o && (v === 0 || v === 1))) { c.o = v; c.e.style.opacity = v.toFixed(3); c.e.style.visibility = v ? '' : 'hidden'; c.e.style.willChange = v ? 'opacity' : ''; } } };
   const q = new URLSearchParams(location.search), touch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-  const w = new World(canvas, { phone: innerWidth < 600, pad: innerWidth >= 600 && /\b(pad|tab)\b/.test(html.className), reduced: site.reduced, ...(q.get('perf') === '1' ? { fixed: false } : {}) }); w.base = './'; w.selfPump = false; bindBeats(secs);
+  const w = new World(canvas, { phone: innerWidth < 600, pad: innerWidth >= 600 && (/\b(pad|tab)\b/.test(html.className) || (touch && Math.min(screen.width, screen.height) < 600)), reduced: site.reduced, ...(q.get('perf') === '1' ? { fixed: false } : {}) }); w.base = './'; w.selfPump = false; bindBeats(secs);
   let keep = w.touch && (w.grade === 0 || (navigator.deviceMemory || 8) <= 3) ? FEW : 99;
   let loaded = new Map(), dirty = true, last = performance.now(), acc = 0;
   const tries = new Map(); // a dropped connection on a train is not the end: three more goes, further apart each time
   const load = (id, o) => { if (!loaded.has(id)) { const n = tries.get(id) || 0; loaded.set(id, import(`./${id}.js${n ? `?r=${n}` : ''}`).then((m) => { w.define(m.default); return w.ensure(id, o); }).catch((e) => { console.error('w3 load', id, e); return null; }).then((v) => { if (!v && n < 3) { tries.set(id, n + 1); setTimeout(() => { loaded.delete(id); dirty = true; }, 1200 * (n + 1) ** 2); } return v; })); } return loaded.get(id); };
-  const size = () => { if (canvas.clientWidth || innerWidth) w.resize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight); }; new ResizeObserver(size).observe(canvas); size();
+  const size = () => { if (canvas.clientWidth || innerWidth) w.resize(canvas.clientWidth || innerWidth, canvas.clientHeight || innerHeight); }; new ResizeObserver(size).observe(canvas); if (!touch) addEventListener('resize', size); /* a window moved to a sharper screen */ size();
 
   /* what to have ready: this chapter, then the ones around it, in the direction of travel */
   let want = [], busy = null, mods = null, dir = 1, lastI = -1, rested = 0;
@@ -42,9 +42,9 @@ export function init(site) {
   if (window.__w3hold && keep > secs.length && !(navigator.connection && navigator.connection.saveData)) warm();
 
   /* behind the eye: the page is covered, so nothing has to wait for a quiet moment. Three chapters at a time, because their downloads overlap */
-  const all = [...new Set(secs.map((s) => MAP[s.id]).filter(Boolean))], ahead = all.slice(0, keep > secs.length ? all.length : keep + 2); let lanes = 0, told = -1;
+  const all = [...new Set(secs.map((s) => MAP[s.id]).filter(Boolean))], first = () => all.slice(0, keep > secs.length ? all.length : keep + 1); let ahead = first(), lanes = 0, told = -1, run = 0;
   const report = () => { let n = 0, f = 0; ahead.forEach((id, j) => { if (w.ready(id) || (loaded.has(id) && tries.get(id) >= 3)) { n++; if (j < FIRST) f++; } }); if (n === told) return; told = n; window.__w3built = { p: n / ahead.length, may: f >= Math.min(FIRST, ahead.length), full: n === ahead.length }; dispatchEvent(new CustomEvent('w3:built', { detail: window.__w3built })); };
-  const lane = async () => { lanes++; try { for (;;) { const id = ahead.find((x) => !loaded.has(x)); if (!id || !window.__w3hold) return; await load(id); report(); } } finally { lanes--; dirty = true; } };
+  const lane = async () => { const g = run; lanes++; try { for (;;) { const id = ahead.find((x) => !loaded.has(x)); if (g !== run || !id || !window.__w3hold) return; await load(id); if (g === run) report(); } } finally { if (g === run) lanes--; dirty = true; } }; // run: the GPU was lost and everything starts again
   const behind = () => { w.moving = false; while (lanes < 3 && ahead.some((id) => !loaded.has(id))) lane(); w.pump(window.__w3eyeHere ? 7 : 34); report(); }; // the eye has a thread of its own on most phones; where it has not, it keeps most of the frame
 
   /* finger, mouse, and a pointer of its own when nobody is there */
@@ -82,7 +82,7 @@ export function init(site) {
   let dead = false; // the browser may take the GPU away from a tab in the background, and give it back
   canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); if (w.touch && !document.hidden) keep = FEW; // too much for this one
     html.classList.remove('w3-live'); dead = true; sleep(false); grains.style.opacity = grains.style.visibility = gKey = ''; });
-  canvas.addEventListener('webglcontextrestored', () => { try { w.reset(); loaded = new Map(); want = []; busy = null; lastI = -1; dirty = true; dead = false; w.mute(1500); } catch (e) { console.warn('w3 restore', e); } });
+  canvas.addEventListener('webglcontextrestored', () => { try { w.reset(); loaded = new Map(); want = []; busy = null; run++; lanes = 0; told = -1; ahead = first(); lastI = -1; dirty = true; dead = false; w.mute(1500); } catch (e) { console.warn('w3 restore', e); } });
   let gOp = 1, gKey = '', idle = 0, ov = 0, label = '';
   const rail = (st) => {
     if (st.kind === 'hold') return { a: { id: MAP[st.sec.id], s: st.u }, b: null, k: 0, g: GRAINS[st.sec.id] ? 1 : 0, z: st.zoom };
@@ -92,6 +92,7 @@ export function init(site) {
   function frame(now) {
     requestAnimationFrame(frame); const ms = now - last; last = now; if (document.hidden || dead) return; acc += ms;
     if (window.__w3hold && html.classList.contains('w3-live')) { acc = 0; w.idle(ms); behind(); return; } // the eye still covers the page: one frame is drawn and waiting, the GPU is the eye's (js/w3/entrance.js)
+    if (w.probe(ms, Math.abs(S.vel || 0) < 60 && !p.down)) return;
     if (!w.pace(ms, acc)) return; // a 120 Hz screen: the world, and the words that ride with it, take every second tick, cooler and steadier
     const step = acc, dt = Math.min(0.05, step / 1000); acc = 0; const st = S.st; if (!st) { w.idle(ms); return; }
     let i = st.i; if (S.jump && S.jump.to != null) { for (let j = 0; j < secs.length; j++) if (secs[j].start <= S.jump.to + 4) i = j; } // a menu jump: load the place we are going to, not the ones we pass

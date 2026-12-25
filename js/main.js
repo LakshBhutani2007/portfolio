@@ -1441,6 +1441,7 @@ function boot() {
     onResize();
   };
   window.addEventListener('resize', (e) => { if (!e.isTrusted) S.refit = true; S.noteTurn(); onResize(); });
+  if (CINE && !TABLET && matchMedia('(pointer: fine)').matches) { let wt = 0; window.addEventListener('resize', (e) => { if (!e.isTrusted) return; clearTimeout(wt); wt = setTimeout(() => { if (innerWidth < 1000) return; try { if (S.st) history.replaceState(null, '', `#${S.st.sec.id}`); } catch (err) { /* sandboxed */ } location.reload(); }, 300); }); } // a small window that was made wide gets the wide layout
   for (const ev of ['touchstart', 'wheel']) window.addEventListener(ev, () => { if (S.turn && !html.classList.contains('turning')) S.turn = null; }, { passive: true }); // the reader moved on
   document.addEventListener('visibilitychange', () => { if (!S.E) return; if (document.hidden) S.E.pause(); else S.E.resume(); });
 

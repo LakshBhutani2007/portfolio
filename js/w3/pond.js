@@ -97,7 +97,7 @@ void main(){ vec4 b=texture(uB,vT); float w=max(fwidth(b.b),.02); float a=clamp(
 export default {
   id: 'pond',
   async create({ THREE, phone, tex, rest, noise, remap, smooth, lerp, damp }) {
-    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a < 0.95 : phone); // tablets pick their framing by the shape of the frame, live
+    const TAB = document.documentElement.classList.contains('tab'), isTall = (a) => (TAB ? a <= 1 : phone); // tablets pick their framing by the shape of the frame, live
     const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
     let sd = 7; const rnd = () => { sd = (sd + 0x6d2b79f5) | 0; let t = Math.imul(sd ^ (sd >>> 15), 1 | sd); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; const rr = (a, b) => a + (b - a) * rnd();
     // --- the picture: colours, colours of the open water without pads, and stroke directions
