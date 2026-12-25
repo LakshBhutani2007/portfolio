@@ -44,6 +44,8 @@ export function initScroll() {
   }
   gsap.ticker.add((time) => lenis.raf(time * 1000));
   gsap.ticker.lagSmoothing(0);
+  // a key pressed while the wheel is still gliding was swallowed by the glide: the key wins
+  window.addEventListener('keydown', (e) => { if (/^( |Home|End|PageUp|PageDown|ArrowUp|ArrowDown)$/.test(e.key)) scroller.halt(); }, { passive: true });
   // a finger always wins over a programmatic glide (touch screens: Lenis does not see touches)
   if (!wheel) {
     window.addEventListener('touchstart', () => { if (lenis.isScrolling === 'smooth') { lenis.reset(); lastTo = null; } }, { passive: true });

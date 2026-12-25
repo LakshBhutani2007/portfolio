@@ -137,7 +137,7 @@ const CH = {
 if (W3) { // every chapter is the world's; the engine only draws the band behind the resume. His name is stone (js/w3/name3d.js) and everything between is the world
   for (const id in CH) { const run = CH[id].run; CH[id] = { forms: [[0, 'dust']], run: (u) => { const r = run(u); return { phase: r.phase, zoom: r.zoom }; } }; }
   CH.field.run = (u) => ({ phase: u < 0.36 ? 'b' : u < 0.73 ? 'c' : 'd' });
-  if (!CINE) for (const [id, v] of [['hero', 1.7], ['intro', 3.2], ['mocklytics', 3], ['column-seven', 2.6], ['tier', 2.9], ['absolute', 2.7], ['hisaab', 2.9], ['receipts', 7.4], ['field', 4], ['now', 1.8], ['beyond', 2.6], ['off-duty', 2.2]]) { const e = document.getElementById(id); if (e) e.dataset.pin = String(v); }
+  if (!CINE) for (const [id, v] of [['hero', 1.7], ['intro', 3.2], ['mocklytics', 4.5], ['column-seven', 2.6], ['tier', 2.9], ['absolute', 2.7], ['hisaab', 2.9], ['receipts', 7.4], ['field', 4], ['now', 2.6], ['beyond', 2.6], ['off-duty', 2.2]]) { const e = document.getElementById(id); if (e) e.dataset.pin = String(v); }
 }
 const firstForm = (def) => def.forms[0][1];
 const lastForm = (def) => def.forms[def.forms.length - 1][1];
@@ -358,7 +358,7 @@ function buildLayout() {
   if (S.pins && gsap) {
     killPins();
     createPins();
-    if (!S.smoothTween) {
+    if (!S.smoothTween && !W3) {
       S.smoothTween = gsap.to(S.smooth, {
         y: () => ScrollTrigger.maxScroll(window), ease: 'none',
         scrollTrigger: { start: 0, end: 'max', scrub: REDUCED ? true : scroller.wheel ? 0.4 : W3 ? 1 : 0.8, invalidateOnRefresh: true },
@@ -1050,7 +1050,7 @@ function afterJump(y, big) {
     const tw = S.smoothTween.scrollTrigger.getTween && S.smoothTween.scrollTrigger.getTween();
     if (tw) tw.progress(1);
   }
-  S.smooth.y = y;
+  S.smooth.y = y; S.smooth.v = 0;
   if (big && S.E) {
     const st = stateAt(y);
     const form = st.t < 0.5 ? st.a : st.b;
@@ -1323,7 +1323,10 @@ function frame(now) {
     let i = S.st.i; while (i > 0 && raw < secs[i].start) i--; while (i < secs.length - 1 && raw >= secs[i + 1].start) i++;
     (S.keep = S.keep || {}).i = i; S.keep.f = (raw - secs[i].start) / secs[i].span;
   }
-  if (!S.smoothTween) S.smooth.y += (raw - S.smooth.y) * (REDUCED ? 1 : 1 - Math.exp(-dt / 0.28));
+  // The camera hangs on the scroll by a critically damped spring, solved exactly for the time that passed. A tween that starts again with every scroll event
+  // changes speed in steps; a spring has none, so a thumb's jitter and the whole pixels of the scroll never reach the picture.
+  if (S.jump) { S.smooth.y = raw; S.smooth.v = 0; }
+  else if (!S.smoothTween) { const w = scroller.wheel ? 20 : 8.5, d = S.smooth.y - raw; if (REDUCED || (Math.abs(d) < 0.05 && Math.abs(S.smooth.v || 0) < 1)) { S.smooth.y = raw; S.smooth.v = 0; } else { const q = ((S.smooth.v || 0) + w * d) * dt, e = Math.exp(-w * dt); S.smooth.y = raw + (d + q) * e; S.smooth.v = (S.smooth.v - w * q) * e || 0; } }
   const y = S.jump ? raw : S.smooth.y;
   const v = (raw - (S.rawPrev ?? raw)) / dt;
   S.rawPrev = raw;

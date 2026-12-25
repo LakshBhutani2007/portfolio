@@ -28,7 +28,7 @@ html.pad .close { padding: 14px 6px; }
 /* ---------- the veil under the words ---------- */
 html.cine.pad .stage::after { height: 48%; background: linear-gradient(to top, rgba(3,4,8,.94) 0%, rgba(3,4,8,.8) 34%, rgba(3,4,8,.34) 70%, rgba(3,4,8,0) 100%); }
 html.cine.pad #hisaab .stage::after { height: 74%; background: linear-gradient(to top, rgba(3,4,8,.9) 0%, rgba(3,4,8,.76) 46%, rgba(3,4,8,.62) 76%, rgba(3,4,8,0) 100%); }
-html.cine.pad #tier .beat-title, html.cine.pad #receipts .beat-title { text-shadow: 0 0 34px rgba(3,4,8,.8), 0 0 8px rgba(3,4,8,.4); }
+html.cine.pad #now .beat-title, html.cine.pad #mocklytics .beat-title, html.cine.pad #tier .beat-title, html.cine.pad #receipts .beat-title { text-shadow: 0 0 34px rgba(3,4,8,.8), 0 0 8px rgba(3,4,8,.4); }
 @media (min-aspect-ratio: 1/1) {
   html.cine.pad .stage::after { height: 100%; background:
     radial-gradient(ellipse 62% 78% at 8% 92%, rgba(3,4,8,.93) 0%, rgba(3,4,8,.8) 38%, rgba(3,4,8,.36) 70%, rgba(3,4,8,0) 100%),
@@ -123,7 +123,7 @@ html.pad #receipts .stage { display: block; }
 html.pad #receipts .rc-head { position: absolute; left: var(--m); right: var(--m); top: calc(var(--nav-h) + 14px); }
 html.pad #receipts .rc-head .display { font-size: clamp(100px, 14.6vw, 150px); }
 html.pad #receipts .rz { position: absolute; left: var(--m); right: var(--m); top: calc(var(--nav-h) + 180px); bottom: var(--pad-b); }
-html.cine.pad .rz-card { top: auto; bottom: 0 !important; translate: none; transform-origin: 30% 100%; padding: 0; }
+html.cine.pad .rz-card { top: auto; bottom: 0 !important; translate: none; transform-origin: 0 100%; padding: 0; }
 html.cine.pad .rz-fig { font-stretch: 76%; font-weight: 780; letter-spacing: -0.02em; line-height: .88; font-size: clamp(104px, 16vw, 164px); }
 html.pad .rz-fig.rz-long, html.pad .rz-card.has-photo .rz-fig { font-size: clamp(80px, 11.4vw, 118px); max-width: 12ch; text-wrap: balance; }
 html.pad .rz-name { font-stretch: 90%; font-weight: 600; line-height: 1.1; font-size: clamp(31px, 4.2vw, 42px); margin-top: 16px; max-width: 24ch; } html.pad .rz-line { font-size: clamp(21px, 2.7vw, 27px); line-height: 1.4; margin-top: 12px; max-width: 34ch; }
@@ -179,3 +179,4 @@ html.cine.pad #tier .beat-title .lead { text-shadow: 0 0 20px rgba(3,4,8,.8); }
 @media (max-aspect-ratio: 1/1) { html.cine.pad #hero .stage::after { height: 58%; background: linear-gradient(to top, rgba(3,4,8,.9) 0%, rgba(3,4,8,.84) 52%, rgba(3,4,8,.5) 74%, rgba(3,4,8,0) 100%); } html.cine.pad #hero.is-on .stage::after { opacity: 1; } }
 
 @media (min-width: 800px) and (max-width: 899px) { html.pad .nav-links { gap: 8px; } } /* the changing words after the name keep their distance */
+html.pad .beat .tier-from { font-size: 19px; margin-top: 24px; color: var(--ink); }

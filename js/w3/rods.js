@@ -1,4 +1,5 @@
-// Mocklytics: 700 lamps in black water, one bell curve. The first lamp is sodium orange; every other one is lit by a neighbour.
+// Mocklytics: 700 lamps in black water, one bell curve. On the way the same lamps become what the tool did: a score trend with its regression line, then a tracker of 72 topics.
+// The first lamp is sodium orange; every other one is lit by a neighbour.
 // Everything solid is an analytic impostor (one instanced draw, painter sorted), so edges, thin far rods and lens blur are all exact coverage.
 const N = 700, OX = 0, OZ = 9;
 const TAU = Math.PI * 2;
@@ -9,13 +10,15 @@ const PATH = [
   [-0.6, -3.7, 1.80, 28.4, -8, 4, 1, 18, 0.07],
   [-0.3, -1.6, 3.00, 21.8, -3.5, 4, -2, 12, 0.06],
   [0.0, 0.9, 6.40, 12.9, 11, 2, 2, 3.9, 0.045],
-  [0.15, -1.1, 6.60, 8.0, 5, 2, -3, 6, 0.035],
-  [0.3, -2.6, 6.70, 1.5, 6, -9, 2, 8, 0.035],
-  [0.42, 2.4, 7.90, -4.0, 37, -21, -2, 10, 0.035],
-  [0.53, 7.4, 9.80, -9.6, 70, -29, -4, 12, 0.03],
-  [0.62, 10.8, 12.6, -14.6, 96, -32, -4, 18, 0.025],
-  [0.72, 12.8, 15.4, -17.2, 120, -32, -2, 27, 0.02],
-  [0.85, 11.8, 16.6, -16.0, 142, -31, 0, 28, 0.02],
+  [0.11, -1.1, 6.60, 8.0, 5, 2, -3, 6, 0.035],
+  [0.21, -2.3, 6.90, 4.0, 3, -6, 1, 9, 0.032],
+  [0.33, -0.9, 7.60, 3.4, -3, -15, 0, 16.5, 0.018], // the chart: the lens stands square to it
+  [0.46, 0.9, 7.50, 2.5, 3, -15, 0, 16, 0.018],
+  [0.55, 0.4, 11.0, 1.0, 1.5, -42, 0, 16, 0.016], // the tracker, from above
+  [0.64, -0.4, 11.6, -0.4, -1.5, -44, 0, 15.5, 0.016],
+  [0.72, 6.4, 13.4, -7.4, 58, -36, -3, 17, 0.022],
+  [0.79, 11.6, 15.3, -15.2, 108, -32.5, -3, 25, 0.02],
+  [0.87, 12.2, 16.5, -16.6, 136, -31, -1, 28, 0.02],
   [1.0, 8.6, 15.0, -11.5, 153, -30, 1, 22, 0.025],
   [1.3, 3.5, 10.6, -1.5, 163, -28.3, 2, 12, 0.035], // from here the lens steers for the first lamp again, and flies into it: it is the moon of the next scene
   [1.45, 2.1, 9.3, 2.8, 165.3, -30.5, 0, 8, 0.05],
@@ -86,17 +89,50 @@ export default {
     const ft = (a, h) => { const t = new THREE.DataTexture(a, N, h, THREE.RGBAFormat, THREE.FloatType); t.needsUpdate = true; return t; };
     const tS = ft(stat, 2), tD = ft(dyn, 1);
 
+    /* ---- the same lamps, twice rearranged. 34 of them are mocks on a rising trend, then 72 are topics and 200 the resources around them ---- */
+    const FX = Float32Array.from(px), FZ = Float32Array.from(pz), FH = Float32Array.from(ph), FS = new Float32Array(N), SD = new Float32Array(N); for (let i = 0; i < N; i++) { FS[i] = stat[(N + i) * 4 + 1]; SD[i] = stat[(N + i) * 4]; }
+    const NT = 34, NG = 72, NR = 200, CZ = -13.4, tr = new Int16Array(N).fill(-1), gr = new Int16Array(N).fill(-1), nz = Array.from({ length: NT }, () => [rnd() - 0.5, rnd() - 0.5]);
+    const fit = (u) => 2.1 + 5.9 * u; // the regression line, in lamp heights
+    { // every place takes the nearest lamp that is still free, so nobody has to cross the whole lake
+      const take = (list, n, at, spare) => { const free = new Uint8Array(N); for (let i = 0; i < N; i++) free[i] = spare(i) ? 1 : 0; for (let q = 0; q < n; q++) { const [x, z] = at(q); let b = -1, bd = 1e9; for (let i = 1; i < N; i++) if (free[i]) { const d = (FX[i] - x) ** 2 + (FZ[i] - z) ** 2; if (d < bd) { bd = d; b = i; } } list[b] = q; free[b] = 0; } };
+      tr[0] = NT - 1; take(tr, NT - 1, (q) => [(q / (NT - 1) * 2 - 1) * 5, CZ], () => true); gr[0] = NG - 1; take(gr, NG - 1, (q) => [(q % 8 - 3.5) * 1.1, CZ - 4 + (q / 8 | 0)], () => true);
+      const g2 = new Int16Array(N).fill(-1); take(g2, NR, (q) => [Math.cos(q * 2.4) * (6 + q % 5), CZ + Math.sin(q * 2.4) * (7 + q % 4)], (i) => gr[i] < 0); for (let i = 0; i < N; i++) if (g2[i] >= 0) gr[i] = NG + g2[i]; }
+    await rest();
+    const want = new Float32Array(N), hot = new Float32Array(N), gs = new Float32Array(N), ts = new Float32Array(N); let shaped = -1, asp0 = 0;
+    const T1 = [0.235, 0.345], T2 = [0.463, 0.54], T3 = [0.648, 0.745];
+    // light keeps its own clock: the word stops spreading while the lamps are busy being a chart
+    const clock = (s) => s <= 0.2 || s >= 1 ? s : s < 0.66 ? 0.2 + 0.05 * smooth(remap(s, 0.2, 0.3)) : s < 0.82 ? lerp(0.25, 0.74, remap(s, 0.66, 0.82)) : lerp(0.74, 1, remap(s, 0.82, 1));
+    const shape = (s, aspect, uS) => {
+      const on = s > T1[0] && s < T3[1]; if (!on && shaped === 0 && asp0 === aspect) return; asp0 = aspect; shaped = on ? 1 : 0;
+      const wide = aspect > 1, hw = wide ? 6.3 : 16.4 * 0.577 * aspect * 0.80, cols = wide ? 12 : 8, rows = NG / cols, sx = wide ? 1.12 : Math.min(1.3, hw * 2 / (cols - 1)), sz = wide ? 1.35 : 1.12, pl = remap(s, 0.352, 0.44) * 1.04, pg = remap(s, 0.545, 0.632) * NG, pr = remap(s, 0.585, 0.65) * NR;
+      const st = (a, d) => smooth(remap(s, a[0] + (a[1] - a[0]) * 0.42 * d, a[1] - (a[1] - a[0]) * 0.42 * (1 - d)));
+      for (let i = 0; i < N; i++) {
+        const d = SD[i], a = st(T1, d), b = st(T2, d), c = st(T3, d), q = tr[i], k = gr[i], far = FZ[i] < CZ - 9 || Math.abs(FX[i]) > 15 ? 1 : 0;
+        let x1 = FX[i], z1 = FZ[i], h1 = far ? FH[i] * 0.45 : 0.06, v1 = far ? 0.8 : 0, w1 = far ? 0.12 : 0, t1 = 0, x2 = x1, z2 = z1, h2 = h1, v2 = v1, w2 = w1, t2 = 0;
+        if (q >= 0) { const u = q / (NT - 1); x1 = (u * 2 - 1) * hw + nz[q][0] * 0.16; z1 = CZ + nz[q][1] * 2.4; h1 = fit(u) + (q === NT - 1 ? 0.5 : (nz[q][0] * 2.3 + Math.sin(q * 1.9) * 1.05) * (1 - 0.5 * u)); v1 = 1.25; const e = pl - u; w1 = 0.72 + 0.35 * smooth(remap(e, 0, 0.05)); t1 = e > 0 ? Math.exp(-e * 14) * 0.5 : 0; }
+        if (k >= 0 && k < NG) { const cx = k % cols, rz = k / cols | 0, e = pg - k, tick = smooth(remap(e, 0, 1.6)); x2 = (cx - (cols - 1) / 2) * sx; z2 = CZ + (rz - (rows - 1) / 2) * sz; h2 = 0.85 + 0.55 * tick; v2 = 1.3; w2 = 0.03 + 0.78 * tick; t2 = e > 0 ? Math.exp(-e * 0.42) * 0.62 : 0; }
+        else if (k >= NG) { const m = k - NG, th = m * 2.39996, ex = (cols - 1) / 2 * sx + 1.1, ez = (rows - 1) / 2 * sz + 1.1, rr = 1 + 0.75 * Math.sqrt((m + 0.5) / NR), up = smooth(remap(pr - m, 0, 14)), co = Math.cos(th), si = Math.sin(th), ks = Math.min(1 / Math.max(1e-3, Math.abs(co)), 1 / Math.max(1e-3, Math.abs(si))); x2 = co * ks * ex * rr; z2 = CZ + si * ks * ez * rr; h2 = 0.08 + 0.42 * up; v2 = 0.62 * up; w2 = 0.42 * up; }
+        const mx = (f, o, t) => { const m = f + (o - f) * a; return (m + (t - m) * b) * (1 - c) + f * c; };
+        px[i] = mx(FX[i], x1, x2); pz[i] = mx(FZ[i], z1, z2); const go1 = Math.hypot(x1 - FX[i], z1 - FZ[i]), go2 = Math.hypot(x2 - x1, z2 - z1), go3 = Math.hypot(x2 - FX[i], z2 - FZ[i]);
+        const dip = 1 - 0.86 * Math.max(Math.sin(Math.PI * a) * Math.min(1, go1 * 0.6), Math.sin(Math.PI * b) * Math.min(1, go2 * 0.6), Math.sin(Math.PI * c) * Math.min(1, go3 * 0.6)); ph[i] = Math.max(0.05, mx(FH[i], h1, h2) * dip);
+        const v = mx(1, v1, v2), l = a * (1 - c), lit = i ? smooth(remap(uS - ign[i], 0, 0.012)) * (0.42 + 0.55 * d * d) : 1.7; want[i] = l * ((w1 + (w2 - w1) * b) * (i ? 1 : 1.5) - lit); hot[i] = (t1 * (1 - b) + t2 * b) * l; if (!on) { want[i] = 0; hot[i] = 0; }
+        stat[i * 4] = px[i]; stat[i * 4 + 1] = pz[i]; stat[i * 4 + 2] = ph[i]; stat[(N + i) * 4 + 1] = FS[i] * Math.max(0.001, v);
+      }
+      tS.needsUpdate = true; U.uSp.value = 1 - smooth(remap(s, 0.225, 0.27)) * (1 - smooth(remap(s, 0.70, 0.74))); U.uFit.value.set(-hw * 1.02, fit(-0.01), hw * 1.02, fit(1.01)); U.uLine.value.set(pl, smooth(remap(s, 0.35, 0.36)) * (1 - smooth(remap(s, 0.462, 0.485))));
+    };
+
     const EX = 27, EZ = 33; // light map half extents
     const lm = new THREE.WebGLRenderTarget(64, 80, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     const U = {
       tS: { value: tS }, tD: { value: tD }, tL: { value: lm.texture }, uS: { value: 0 }, uT: { value: 0 }, uPx: { value: 0.001 }, uFocus: { value: 8 }, uAp: { value: 0.04 }, uFwd: { value: new THREE.Vector3() }, uLit: { value: 0 },
+      uFit: { value: new THREE.Vector4(-4, 2, 4, 8) }, uLine: { value: new THREE.Vector2(0, 0) }, uSp: { value: 1 },
       uTap: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) },
     };
     const COMMON = `
       uniform float uS,uT,uLit;
       const vec3 SOD=vec3(1.,.40,.085), COOL=vec3(.66,.84,1.16), MOON=vec3(.42,.55,.85); const vec3 MD=normalize(vec3(.34,.30,-.90));
       // rgb: light, a: strength. A lamp catches as an ember of the first one, flares, then settles to its own white.
-      vec4 lamp(float ign,float warm,float glow,float seed,float tap){ float e=uS-ign; float on=smoothstep(0.,.012,e), fl=on*exp(-max(e,0.)/.06); float I=on*(.42+.55*seed*seed+2.5*fl)+glow; float dusk=smoothstep(-.12,-.55,uS), moon=smoothstep(1.34,1.52,uS); if(warm>.9) I=1.7+.12*sin(uT*1.7)+glow+1.5*dusk+.9*moon; vec3 c=mix(COOL*(1.+.12*vec3(seed-.5,0.,.5-seed)),SOD,max(warm*(1.-moon),clamp(fl*1.15,0.,1.))); c=mix(c,vec3(1.,.8,.55),clamp(glow*.5,0.,.7)*(1.-warm)); c=mix(c,SOD*1.25,clamp(tap*1.3,0.,1.)*.92); return vec4(c,I+tap*2.6); }
+      vec4 lamp(float ign,float warm,float glow,float seed,float tap){ float e=uS-ign; float on=smoothstep(0.,.012,e), fl=on*exp(-max(e,0.)/.06); float I=on*(.42+.55*seed*seed+2.5*fl)+glow; float dusk=smoothstep(-.12,-.55,uS), moon=smoothstep(1.34,1.52,uS); if(warm>.9) I=1.7+.12*sin(uT*1.7)+glow+1.5*dusk+.9*moon; vec3 c=mix(COOL*(1.+.12*vec3(seed-.5,0.,.5-seed)),SOD,max(warm*(1.-moon),clamp(fl*1.15,0.,1.))); c=mix(c,vec3(1.,.8,.55),clamp(glow*.5,0.,.7)*(1.-warm)); c=mix(c,SOD*1.25,clamp(tap*1.3,0.,1.)*.92); return vec4(c,max(0.,I)+tap*2.6); }
       vec3 sky(vec3 d){ float y=abs(d.y), m=max(0.,dot(normalize(d.xz+1e-5),normalize(MD.xz))); vec3 c=vec3(.0032,.0042,.0078); c+=vec3(.015,.021,.038)*exp(-y*6.5)*(.3+2.3*m*m*m)*(1.+1.1*smoothstep(-.05,-.5,uS)); c+=vec3(.007,.0095,.0155)*uLit*exp(-y*7.); return c; }`;
 
     /* ---- rods: shaft strip, halo, lamp, in one instance ---- */
@@ -152,14 +188,22 @@ export default {
     const sg = new THREE.InstancedBufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); const pair = new Float32Array((N - 1) * 2); for (let i = 1; i < N; i++) { pair[i * 2 - 2] = par[i]; pair[i * 2 - 1] = i; } sg.setAttribute('pair', new THREE.InstancedBufferAttribute(pair, 2)); sg.instanceCount = N - 1;
     const sm = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, uniforms: U, ...prem,
-      vertexShader: `in vec2 pair; ${HEAD} uniform float uPx; out vec2 vQ; flat out float vH; flat out float vA;
-      void main(){ int i=int(pair.x+.5), j=int(pair.y+.5); vec4 a=texelFetch(tS,ivec2(i,0),0), b=texelFetch(tS,ivec2(j,0),0); float dur=.055, h=(uS-(b.w-dur))/dur; vH=h; vA=smoothstep(0.,.15,h)*(1.-smoothstep(1.3,1.9,h)); vQ=position.xy;
-        if(h<0.||h>1.9){ gl_Position=vec4(2.,2.,2.,1.); return; }
+      vertexShader: `in vec2 pair; ${HEAD} uniform float uPx,uSp; out vec2 vQ; flat out float vH; flat out float vA;
+      void main(){ int i=int(pair.x+.5), j=int(pair.y+.5); vec4 a=texelFetch(tS,ivec2(i,0),0), b=texelFetch(tS,ivec2(j,0),0); float dur=.055, h=(uS-(b.w-dur))/dur; vH=h; vA=smoothstep(0.,.15,h)*(1.-smoothstep(1.3,1.9,h))*uSp; vQ=position.xy;
+        if(h<0.||h>1.9||uSp<.01){ gl_Position=vec4(2.,2.,2.,1.); return; }
         vec3 A=bend(a,texelFetch(tD,ivec2(i,0),0),a.z+.06), B=bend(b,texelFetch(tD,ivec2(j,0),0),b.z+.06); float L=length(B-A); vec3 M=(A+B)*.5+vec3(0.,.25+L*.28,0.); float t=position.y; vec3 P=mix(mix(A,M,t),mix(M,B,t),t), T=normalize(mix(M-A,B-M,t)); vec3 V=normalize(cameraPosition-P); float D=length(cameraPosition-P);
         float w=max(.013*smoothstep(0.,1.,h-t+.25)+.004,uPx*D*1.1); vA*=min(1.,.013/(uPx*D*1.1)+.3)*smoothstep(1.,3.,D); P+=normalize(cross(T,V))*position.x*w; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`,
       fragmentShader: `precision highp float; in vec2 vQ; flat in float vH,vA; out vec4 o; void main(){ float x=vH-vQ.y; float tail=x<0.? exp(x*40.) : exp(-x*5.); float e=max(0.,1.-vQ.x*vQ.x); o=vec4(vec3(1.,.42,.10)*tail*e*e*vA*1.5+vec3(1.,.85,.6)*exp(-x*x*260.)*e*vA*4.,0.); }`,
     });
     const sparks = new THREE.Mesh(sg, sm); sparks.frustumCulled = false; sparks.renderOrder = 4; scene.add(sparks);
+
+    /* ---- the regression line: drawn left to right through the cloud of mocks, dashed where it is only a forecast ---- */
+    const lp = [], li = [], LS = 40; for (let j = 0; j <= LS; j++) lp.push(j / LS, -1, 0, j / LS, 1, 0); for (let j = 0; j < LS; j++) li.push(j * 2, j * 2 + 1, j * 2 + 2, j * 2 + 2, j * 2 + 1, j * 2 + 3);
+    const lnG = new THREE.BufferGeometry(); lnG.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3)); lnG.setIndex(li);
+    const lnM = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, uniforms: { uFit: U.uFit, uLine: U.uLine, uPx: U.uPx, uT: U.uT }, ...prem,
+      vertexShader: `uniform vec4 uFit; uniform float uPx; out vec2 v; void main(){ float t=position.x*1.16; vec3 P=vec3(mix(uFit.x,uFit.z,t),mix(uFit.y,uFit.w,t),${CZ}.); vec3 T=normalize(vec3(uFit.z-uFit.x,uFit.w-uFit.y,0.)), V=normalize(cameraPosition-P); float D=length(cameraPosition-P); v=vec2(t,position.y); P+=normalize(cross(T,V))*position.y*max(.40,uPx*D*11.); gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`.replace(`${CZ}.`, CZ.toFixed(2)),
+      fragmentShader: `precision highp float; in vec2 v; uniform vec2 uLine; uniform float uT; out vec4 o; void main(){ float p=uLine.x*1.12, x=p-v.x; if(uLine.y<.002||x<0.) discard; float d=abs(v.y); float core=exp(-d*d*190.), hl=exp(-d*d*9.)*.16; float dash=v.x>1.01? smoothstep(.35,.5,abs(fract((v.x-1.01)*34.)-.5)*2.) : 1.; float head=exp(-x*x*2600.); float in0=smoothstep(0.,.02,v.x); vec3 c=vec3(1.,.44,.11)*(core*3.4+hl*1.5)*dash+vec3(1.,.86,.62)*head*(core*5.+hl*2.); o=vec4(c*uLine.y*in0*(.92+.08*sin(uT*3.)),0.); }` });
+    const line = new THREE.Mesh(lnG, lnM); line.frustumCulled = false; line.renderOrder = 5; scene.add(line);
 
     /* ---- light map: every lamp splats its light on the plane of the field ---- */
     const lg = new THREE.InstancedBufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, -1, 1, 0, 1, 1, 0], 3)); lg.setIndex([0, 1, 2, 2, 1, 3]); const lid = new Float32Array(N); for (let i = 0; i < N; i++) lid[i] = i; lg.setAttribute('id', new THREE.InstancedBufferAttribute(lid, 1)); lg.instanceCount = N;
@@ -190,6 +234,7 @@ export default {
     /* ---- life ---- */
     const ray = new THREE.Raycaster(), nd = new THREE.Vector2(), fwd = U.uFwd.value, rings = [{ a: -1, x: 0, z: 0 }, { a: -1, x: 0, z: 0 }, { a: -1, x: 0, z: 0 }]; let ri = 0;
     const D2R = Math.PI / 180; let H = 664;
+    const BUGS = new Set(); { const want3 = [[-1.5, 1.5], [2.6, 3.2], [-4, -2.5]]; for (const [x, z] of want3) { let b = 1, bd = 1e9; for (let i = 1; i < N; i++) { const d = (FX[i] - x) ** 2 + (FZ[i] - z) ** 2 - FH[i] * 0.4; if (d < bd && !BUGS.has(i)) { bd = d; b = i; } } BUGS.add(b); } }
     return {
       scene, camera, bloom: 0.16, exposure: 1.2, cutIn: [0.55, 0.67], cutOut: [0.61, 0.71], glowOut: { p: [OX, 7.2, OZ], r: 0.17, c: [1.0, 0.72, 0.42] },
       resize(w, h) { H = h; },
@@ -208,7 +253,7 @@ export default {
         camera.rotation.set((K[4] + ptr.sy * 1.2 * ptr.on) * D2R, (K[3] - ptr.sx * 1.6 * ptr.on) * D2R, K[5] * D2R, 'YXZ');
         const fov = wide ? 42 : 60; const tn = Math.tan(fov * D2R / 2), fo = wide ? -0.13 * 2 * tn * aspect * 35 : 0; if (camera.fov !== fov || Math.abs(camera.filmOffset - fo) > 1e-3) { camera.fov = fov; camera.filmOffset = fo; camera.updateProjectionMatrix(); }
         camera.updateMatrixWorld(); camera.getWorldDirection(fwd); dome.position.copy(camera.position);
-        U.uS.value = s; U.uT.value = t; U.uPx.value = 2 * tn / H; U.uFocus.value = K[6]; U.uAp.value = K[7]; U.uLit.value = smooth(remap(s, 0.05, 0.7));
+        const uS = clock(s); shape(s, aspect, uS); line.visible = U.uLine.value.y > 0.002; U.uS.value = uS; U.uT.value = t; U.uPx.value = 2 * tn / H; U.uFocus.value = K[6]; U.uAp.value = K[7]; U.uLit.value = smooth(remap(uS, 0.05, 0.7)); const bug = !reduced && s > 0.8 && s < 1.25 ? Math.sin(t * 23) * Math.sin(t * 7.3) > 0.25 || (t % 4.2) > 3.1 ? 1 : 0 : 0; // so were the bugs: three lamps with a loose contact
         // gust and rings, 700 damped reeds
         const h = Math.min(dt, 1 / 30); nd.set(ptr.sx, ptr.sy); ray.setFromCamera(nd, camera); const o = ray.ray.origin, d = ray.ray.direction, dl = Math.hypot(d.x, d.z) || 1e-3, dx = d.x / dl, dz = d.z / dl, on = ptr.on;
         for (let k = 0; k < 3; k++) { const q = rings[k], u = U.uTap.value[k]; if (q.a >= 0) { q.a += dt; const f = q.a / 2.6; if (f >= 1) q.a = -1; u.set(q.x, q.z, 1 + 34 * f * (1 - 0.35 * f), f >= 1 ? 0 : (1 - f) * (1 - f)); } else u.w = 0; }
@@ -220,7 +265,7 @@ export default {
             if (k > 0) { const p = vx * -dz + vz * dx, yr = o.y + d.y / dl * k, rad = 0.9 + k * 0.07; let w = Math.exp(-(p * p) / (rad * rad)) * on; if (yr > hh) w *= Math.exp(-(yr - hh) * 0.9); if (yr < 0) w *= Math.exp(yr * 0.9); const sg = p < 0 ? -1 : 1, A = w * Math.min(1.7, 0.35 + hh * 0.16) * life; fx += A * (-dz * (sg * 0.55 + push) + dx * 0.5); fz += A * (dx * (sg * 0.55 + push) + dz * 0.5); gl += w * 1.3; }
           }
           for (let k = 0; k < 3; k++) { const u = U.uTap.value[k]; if (u.w > 0) { const ax = x - u.x, az = z - u.y, r = Math.hypot(ax, az) + 0.01, e = r - u.z, w = Math.exp(-e * e * 0.42) * Math.sqrt(u.w), A = w * 1.5 * Math.min(1, hh * 0.15) * life; tp = Math.max(tp, w); fx += ax / r * A; fz += az / r * A; } }
-          const a = i * 2; vel[a] += ((fx - dyn[j]) * 70 - vel[a] * 4.2) * h; vel[a + 1] += ((fz - dyn[j + 1]) * 70 - vel[a + 1] * 4.2) * h; dyn[j] += vel[a] * h; dyn[j + 1] += vel[a + 1] * h; dyn[j + 2] += (gl - dyn[j + 2]) * (1 - Math.exp(-(gl > dyn[j + 2] ? 22 : 3.2) * h)); dyn[j + 3] += (tp - dyn[j + 3]) * (1 - Math.exp(-(tp > dyn[j + 3] ? 30 : 6) * h));
+          const a = i * 2; vel[a] += ((fx - dyn[j]) * 70 - vel[a] * 4.2) * h; vel[a + 1] += ((fz - dyn[j + 1]) * 70 - vel[a + 1] * 4.2) * h; dyn[j] += vel[a] * h; dyn[j + 1] += vel[a + 1] * h; gs[i] += (gl - gs[i]) * (1 - Math.exp(-(gl > gs[i] ? 22 : 3.2) * h)); ts[i] += (tp - ts[i]) * (1 - Math.exp(-(tp > ts[i] ? 30 : 6) * h)); dyn[j + 2] = gs[i] + want[i] - (bug && BUGS.has(i) ? 3 : 0); dyn[j + 3] = ts[i] + hot[i];
           const ex = x - cx, ez = z - cz; key[i] = Math.floor((4000 - (ex * ex + ez * ez)) * 256) * 1024 + i; // far first
         }
         tD.needsUpdate = true; key.sort(); for (let i = 0; i < N; i++) { const v = key[i]; ids[i] = v - Math.floor(v / 1024) * 1024; } idA.needsUpdate = true;

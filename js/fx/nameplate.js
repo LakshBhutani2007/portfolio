@@ -2,7 +2,7 @@
 // ("Laksh, co-founder", "Laksh, AIR 4") and types it in with the same glyph ramp the grains use.
 const BY_CHAPTER = {
   intro: 'IPM, IIM Jammu',
-  mocklytics: 'built it solo',
+  mocklytics: 'built it mid-prep',
   'column-seven': 'co-founder',
   tier: 'one of 1,000+',
   absolute: 'wrote the engine',

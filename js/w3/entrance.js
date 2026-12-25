@@ -44,7 +44,7 @@ let lp = -1; const mayGo = () => { const b = B(); return !!b.may && (b.full || (
 const built = () => { const b = B(); if (b.p !== lp) { lp = b.p; send({ k: 'load', p: b.p }); } if (mayGo()) { send({ k: 'may' }); } if (b.full) send({ k: 'full' }); };
 function play() { if (over) return; const o = { fast, born: Math.min(1.2, (performance.now() - T0) / 1000), cap: WAIT }; box.style.cursor = 'none';
   if (w) { w.postMessage({ k: 'play', ...o }); built(); return; }
-  show = new mod.Show(eye, { ...o, post: heard }); held.splice(0).forEach((m) => show.input(m)); built(); let last = performance.now(), first = true;
+  eye.onlost = () => bail('lost'); show = new mod.Show(eye, { ...o, post: heard }); held.splice(0).forEach((m) => show.input(m)); built(); let last = performance.now(), first = true;
   const tick = (now) => { if (over) return; try { const ms = now - last; last = now; const go = show.step(Math.min(0.05, Math.max(0.001, ms / 1000)), ms); if (first) { first = false; heard({ k: 'first' }); } if (go) requestAnimationFrame(tick); else end(); } catch (e) { bail(e); } }; requestAnimationFrame(tick); }
 
 /* the hand */

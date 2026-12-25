@@ -3,13 +3,14 @@
 // figures arrive with the event they describe. Every word of the page's copy stays, split at sentences.
 // Only transform and opacity are written while scrolling, and everything is a function of the rail position,
 // so the wheel, the keyboard and a jump from the menu all land on the same picture.
+import { scroller } from '../ui/scroll.js';
 import { clamp, remap, smooth, easeOut, $, $$ } from '../ui/util.js';
 
 // side: where the column stands (the scene keeps its subject on the other side). dock: when the title settles.
 // split: a beat starts where its phrase starts, so edits to the copy flow through. at: [arrive, leave] per beat.
 const PLAN = {
   intro: { side: 'r', text: '.intro-text', cls: 'is-big', split: ['I build', 'Long term'], skip: 'I build ', at: [[0.03, 0.38], [0.6, 0.81], [0.83, 2]], hide: ['.intro-text', '.intro-cap', '.photo-city'] },
-  mocklytics: { side: 'l', title: '.display', sub: '.title', text: '.story', split: ['So I built', 'I made it'], at: [[0.13, 0.33], [0.35, 0.62], [0.64, 2]], facts: { on: 2, a: 0.7, big: '700' }, hide: ['.mock-text', '.form-slot'] },
+  mocklytics: { side: 'l', title: '.display', sub: '.title', text: '.story', split: ['So I built', 'Every attempt', 'All 72', 'My friend'], at: [[0.1, 0.205], [0.215, 0.325], [0.34, 0.475], [0.52, 0.655], [0.67, 2]], facts: { on: 4, a: 0.79, big: '700' }, hide: ['.mock-text', '.form-slot'] },
   'column-seven': { side: 'r', title: '.display', brk: 2, sub: '.title', text: '.story', split: ["We're pitching", 'The name'], at: [[0.13, 0.32], [0.34, 0.52], [0.55, 2]], big: [2], facts: { on: 2, a: 0.7 }, hide: ['.c7-text', '.form-slot'] },
   tier: { side: 'l', title: '.display', dock: [-0.1, 0.045], sub: '.title', text: '.story', split: ['We post', 'The members', 'There are'], at: [[0.09, 0.27], [0.29, 0.47], [0.49, 0.64], [0.66, 2]], facts: { on: 3, a: 0.72, big: '1,000+' }, hide: ['.tier-text', '.form-slot'] },
   absolute: { side: 'l', title: '.display', sub: '.title', text: '.story', split: ['It teaches', 'Every workbook'], at: [[0.13, 0.31], [0.33, 0.51], [0.53, 0.75]], facts: { at: [0.78, 2], a: 0.8, big: '100', side: 'r' }, hide: ['.abs-head', '.abs-body', '.form-slot'] },
@@ -152,7 +153,7 @@ export function initDesk(site) {
   document.getElementById('main').addEventListener('focusin', (e) => {
     const b = e.target.closest('.dk-beat'); if (!b || S.jump) return; const c = list.find((q) => q.box.contains(b)), it = c && c.items.find((q) => q.el === b), s = c && site.secs.find((q) => q.id === c.id); if (!it) return;
     const a = Math.max(it.a, ...it.parts.filter((q) => q.el.contains(e.target)).map((q) => q.a)), r = S.st ? railOf(S.st, c.id) : null; if (r != null && r >= a + 0.06 && r <= Math.min(it.z, 1)) return;
-    window.scrollTo(0, Math.round(s.arriveY + Math.min(0.98, a + 0.1) * (s.phaseEndY - s.arriveY)));
+    scroller.halt(); window.scrollTo(0, Math.round(s.arriveY + Math.min(0.98, a + 0.1) * (s.phaseEndY - s.arriveY)));
   });
 
   lamp();

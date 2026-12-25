@@ -57,7 +57,7 @@ void main(){
   float pg=fw(vec2(u*9.,vv*2.6+2.),9.), pg2=nw(vec2(a*64.,vv*5.),64.);
   vec3 gold=vec3(.80,.40,.105), amb=vec3(.33,.112,.022), org=vec3(.52,.145,.016), brn=vec3(.100,.036,.012), drk=vec3(.022,.0085,.004);
   float br=smoothstep(.16,.50,pg+(vv-.42)*.62+.18*(pg2-.5));
-  float gs=smoothstep(.80,.97,hs(id*7u+11u)); c=mix(mix(amb,gold,(.22*d*d+.7*gs)*tp),brn,br*(.94-.62*gs*(1.-.6*vv))); c=mix(c,org,.62*exp(-pow((vv-zz)/.13,2.))*(.4+.6*g)); c=mix(c,drk,smoothstep(.62,1.0,vv)*.86);
+  float gs=smoothstep(.80,.97,hs(id*7u+11u)); c=mix(mix(amb,gold,(.22*d*d+.7*gs)*tp),brn,br*(.94-.62*gs*(1.-.6*vv))); c=mix(c,org,.62*exp(-pow(abs((vv-zz)/.13),2.))*(.4+.6*g)); c=mix(c,drk,smoothstep(.62,1.0,vv)*.86);
   c*=(L==0?.34:L==1?.52:L==3?.85:1.)*(.62+.76*h);
   if(L==0) c=mix(c,vec3(.10,.034,.008)*(.5+h),.6);
   q.z=z; u+=uOff;
@@ -93,7 +93,7 @@ const V_LASH = H + `uniform int uSeg; uniform int L; uniform float uW; out float
   if(L==0){ float cl=(floor(n0*15.)+.5)/15.*2.-1.; float ln=.55+.95*b; p0=vec2(X,-.985+.03*d); p1=p0+vec2(X*.01+(a-.5)*.03,ln*.44); p2=vec2(mix(X,cl,.75)+X*.27+(e-.5)*.13,-.985+ln*(.86+.14*d)); w=.0058+.0062*f*f; }
   else if(L==1){ float ln=.40+.45*b; p0=vec2(X,-.985); p1=p0+vec2((a-.5)*.03,ln*.62); p2=p0+vec2(X*.24+(e-.5)*.22,ln*.9); w=.0058+.0024*f; }
   else { float i=float(gl_InstanceID); X=(i-2.)*.30+.12*(a-.5); p0=vec2(X,1.04); p1=vec2(X*1.12,.35-.2*b); p2=vec2(X*1.5+(X>0.?.34:-.34)*(.6+b),.02-.40*d); w=.014+.006*f; }
-  vec2 p=mix(mix(p0,p1,s),mix(p1,p2,s),s), tg=normalize(mix(p1-p0,p2-p1,s)); tg=tg==tg?tg:vec2(0,1); vec2 nn=vec2(-tg.y,tg.x); k=vec2(float(L),smoothstep(1.02,.55,s)); gl_Position=vec4(p+nn*sd*(w*uW*(1.-.95*pow(s,1.25))+.0004)*vec2(.5,1.),0.,1.); }`;
+  vec2 p=mix(mix(p0,p1,s),mix(p1,p2,s),s), tg=normalize(mix(p1-p0,p2-p1,s)); tg=tg==tg?tg:vec2(0,1); vec2 nn=vec2(-tg.y,tg.x); k=vec2(float(L),smoothstep(1.02,.55,s)); gl_Position=vec4(p+nn*sd*(w*uW*(1.-.95*pow(abs(s),1.25))+.0004)*vec2(.5,1.),0.,1.); }`;
 const F_LASH = H + `in float x; in vec2 k; out vec4 o; void main(){ float a=min(1.,2.4*(1.-x*x))*mix(1.,k.y,.6); o=vec4(k.x<.5?a:0.,k.x>.5&&k.x<1.5?a:0.,k.x>1.5?a:0.,a); }`;
 // skin of the lid: fine crossing creases and pores. RG slope, B height, A mottle
 const F_SKIN = H + `in vec2 v; out vec4 o; float wc(vec2 p){ vec2 i=floor(p),f=p-i; float a=9.,b=9.; for(int y=-1;y<=1;y++) for(int x=-1;x<=1;x++){ vec2 g=vec2(x,y); vec2 c=mod(i+g+16.*vec2(2,6),vec2(16.,48.)); vec2 r=g+vec2(hh2(c),hh2(c+91.))-f; float d=dot(r,r); if(d<a){ b=a; a=d; } else if(d<b) b=d; } return sqrt(b)-sqrt(a); }
@@ -102,7 +102,7 @@ void main(){ float e=1./512.; float h=ht(v); o=vec4((h-ht(v+vec2(e,0)))*1.4+.5,(
 // what stands in front of the eye: the desert under the moon, seen as a whole half-sphere (stereographic)
 const F_ENV = H + `in vec2 v; out vec4 o; float rid(float a,float s,float k){ return (n2(vec2(a*1.7*s+k,k))-.5)*.30+(n2(vec2(a*4.3*s,k+4.))-.5)*.07; }
 void main(){ vec2 p=(v*2.-1.)*1.25; float r2=dot(p,p); vec3 d=vec3(2.*p,1.-r2)/(1.+r2); float el=asin(clamp(d.y,-1.,1.)), az=atan(d.x,d.z);
-  vec3 sky=mix(vec3(.30,.40,.62),vec3(.035,.055,.12),smoothstep(-.02,.75,el)); sky+=vec3(.5,.62,.9)*.55*exp(-max(0.,el)*7.)*(.6+.4*cos(az+.6)); sky*=.75+.5*fb(vec2(az*1.4+el*2.,el*4.)); float mw=exp(-pow((el-.55+az*.5)/.20,2.)); sky+=vec3(.16,.17,.23)*mw*(.4+fb(p*7.));
+  vec3 sky=mix(vec3(.30,.40,.62),vec3(.035,.055,.12),smoothstep(-.02,.75,el)); sky+=vec3(.5,.62,.9)*.55*exp(-max(0.,el)*7.)*(.6+.4*cos(az+.6)); sky*=.75+.5*fb(vec2(az*1.4+el*2.,el*4.)); float mw=exp(-pow(abs((el-.55+az*.5)/.20),2.)); sky+=vec3(.16,.17,.23)*mw*(.4+fb(p*7.));
   sky+=vec3(.9)*step(.9965,hh2(floor(v*620.)))*hh2(floor(v*620.)+7.)*smoothstep(.02,.3,el);
   vec3 c=sky; float aa=.006;
   for(int i=0;i<3;i++){ float f=float(i); float hgt=.075-.075*f*f*.5+(i==1?.035:0.)+rid(az,1.+f*.35,f*9.+2.)*(.55+.4*f); float below=(hgt-el); float sa=az+max(0.,below)*(1.5-.4*f)+.05*n2(vec2(below*14.,f)); float slope=(rid(sa+.03,1.+f*.35,f*9.+2.)-rid(sa-.03,1.+f*.35,f*9.+2.))/.06; float lit=smoothstep(-.02,.16,slope); vec3 g=mix(vec3(.012,.016,.030),vec3(.17,.19,.25),lit*exp(-max(0.,below)*(3.5-f))); g+=vec3(.16,.21,.34)*(1.-.35*f)*exp(-max(0.,below)*26.)*.8; g*=.8+.35*sin(below*150.+n2(vec2(az*20.,below*30.))*5.)*exp(-below*5.)*smoothstep(0.,.1,below)*lit+.0; c=mix(c,mix(g,sky*.35,.25*(2.-f)*.5),smoothstep(-aa,aa,below)); }
@@ -142,7 +142,7 @@ void main(){
     vec2 wet=inn<1.?rings((G*(surf-PV)+PV).xy)*(1.-inn):vec2(0.);
     /* sclera */
     vec3 sc=vec3(0.);
-    if(cor<.999&&tb>0.){ vec3 n=normalize(hb-PV*1.2); vec2 q=hb.xy/3.9+.5; vec4 vn=texture(tV,q,1.7); float mt=fb(hb.xy*2.3+4.);
+    if(cor<.999&&tb>0.){ vec3 n=normalize(hb-PV*1.2); vec2 q=hb.xy/3.9+.5; vec4 vn=textureLod(tV,q,max(0.,log2(262.6*px))+1.7); float mt=fb(hb.xy*2.3+4.);
       float pk=smoothstep(.55,.05,min(-eU,-eL))*.55+.30*smoothstep(1.2,2.1,length(hb.xy)); vec3 al=mix(vec3(.60,.565,.55),vec3(.62,.50,.44),mt); al=mix(al,vec3(.60,.27,.21),pk*(.5+.7*mt)); al=mix(al,vec3(.42,.085,.06),clamp(vn.r*.62,0.,.7)); al=mix(al,vec3(.52,.19,.15),clamp(vn.g*.40,0.,.4)); al=mix(al,vec3(.30,.30,.36),.55*smoothstep(1.35,1.0,length(hb.xy)));
       vec3 b=vec3(mt-.5,.5-mt,0.)*.22; float d=max(0.,(dot(normalize(n+b),lk)+.28)/1.28); vec3 lv=lp-hb; float ld=dot(lv,lv); float dw=max(0.,(dot(n,lv)/sqrt(ld)+.25)/1.25)/(1.+ld*.55);
       float fall=smoothstep(1.95,.92,length(hb.xy*vec2(1.,1.1))); fall*=fall; sc=al*(vec3(.72,.86,1.12)*d*.42+vec3(1.,.55,.24)*dw*lamp.w*1.5+vec3(.02,.024,.034))*(.10+.90*fall); }
@@ -174,20 +174,21 @@ void main(){
       // behind the pupil: more rings of fibre at real depths, so the walls stream past at different speeds; at the end of it, the desert
       if(dive>0.&&pm>0.){ vec3 w=vec3(0.); float sr=max(length(s),1e-3), wob=.72+.05*n2(vec2(cos(an*T6),sin(an*T6))*3.+20.); float d=7.*wob/sr, z=D-d, hit=smoothstep(-2.75,-2.35,z);
         if(hit>0.&&d>.02){ float jt=hs(uint(gl_FragCoord.x)*7u+uint(gl_FragCoord.y)*131u); vec2 g2=vec2(g/(T6*.8),g*1.4*d)*1.3; vec3 m=vec3(0.); for(int n=0;n<4;n++){ float zz=-z*.62+(float(n)+jt)*.022; m+=irA(vec2(an+.21+.015*zz,abs(fract(zz*.5+.04)*2.-1.)*.80+.05),g2).rgb; }
-          float rg=.30+1.5*pow(n2(vec2(-z*5.5,3.)),2.); w=m*.25*vec3(1.9,1.35,.95)*rg*(.10+1.7*exp(-abs(z+.02)*1.5))*smoothstep(.0,.5,d); w*=hit; }
+          float rg=.30+1.5*pow(abs(n2(vec2(-z*5.5,3.))),2.); w=m*.25*vec3(1.9,1.35,.95)*rg*(.10+1.7*exp(-abs(z+.02)*1.5))*smoothstep(.0,.5,d); w*=hit; }
         if(sw>0.){ vec2 e=s*mix(.66,.40,sw)/1.325; float e2=dot(e,e), sv; vec3 a2=env(vec3(2.*e,1.-e2)/(1.+e2),.6,sv); w+=(1.-hit)*a2*sw*mix(1.,.62,sw); w+=hit*vec3(.10,.15,.26)*sw*.22*smoothstep(-1.4,-2.6,z); }
         ir+=w*dive*pm; } }
-    col=mix(sc,ir,cor); col*=lidAO;
+    // on the last pixels of a branch the texture reads of the next one are undefined, and nothing times garbage is still garbage: there the other side is taken whole
+    col=cor<.014?sc:cor>.986?ir:mix(sc,ir,cor); col*=lidAO;
     /* tear film: the desert in the cornea, the moon, the lamp */
     if(inn<1.){ vec3 tn=N; vec2 tp=surf.xy*vec2(3.,7.); float w1=n2(tp*2.1+t*.05),w2=n2(tp*2.1+vec2(.21,0.)+t*.05),w3=n2(tp*2.1+vec2(0.,.21)+t*.05); float ros=mix(.10,.010,smoothstep(1.12,.92,rc)); tn=normalize(N+vec3(w2-w1,w3-w1,0.)*ros+vec3(wet*.20,0.));
-      vec3 rr3=reflect(rl,tn), rw=G*rr3; float ndv=max(0.,dot(-rl,tn)); float F=.022+.978*pow(1.-ndv,5.); float sk; vec3 e=env(rw,mix(3.5,.4,cor),sk); float ex=mix(.9,refl,cor);
+      vec3 rr3=reflect(rl,tn), rw=G*rr3; float ndv=max(0.,dot(-rl,tn)); float F=.022+.978*pow(abs(1.-ndv),5.); float sk; vec3 e=env(rw,mix(3.5,.4,cor),sk); float ex=mix(.9,refl,cor);
       // lashes stand between the sky and the wet surface
       float lsh=textureLod(tL,vec2(surf.x*.30+.5,clamp((1.18-surf.y*1.02)*.62-.10,.0,.98)),2.2).r; float shade=1.-.85*clamp(lsh*1.6,0.,1.)*smoothstep(.05,.55,surf.y); shade*=smoothstep(.0,.28,-eU)*.9+.1;
       vec3 add=e*F*ex*shade*mix(.55*smoothstep(1.9,1.0,length(surf.xy)),1.,cor)*mix(1.,.50+.50*pm0,cor);
-      vec3 lw=G*(lp-surf); lw=normalize(lw); float al=acos(clamp(dot(rw,lw),-1.,1.)); float li=lamp.z; add+=vec3(1.,.74,.46)*li*F*(170.*exp(-pow(al/.050,2.))+22.*exp(-al*11.)+1.6*exp(-al*2.6))*vec3(1.,.86,.70); // the wet highlight
+      vec3 lw=G*(lp-surf); lw=normalize(lw); float al=acos(clamp(dot(rw,lw),-1.,1.)); float li=lamp.z; add+=vec3(1.,.74,.46)*li*F*(170.*exp(-pow(abs(al/.050),2.))+22.*exp(-al*11.)+1.6*exp(-al*2.6))*vec3(1.,.86,.70); // the wet highlight
       col+=add*(1.-inn);
       if(ds.y>.003&&cor>.01){ vec2 np=mix(rw.xy/(1.+max(rw.z,-.6)),rr3.xy/(1.+max(rr3.z,-.6)),.86); vec2 nq=(np-vec2(0.,.012))/ds.x; if(abs(nq.x)<2.6&&abs(nq.y)<1.35){
-        float k=cor*smoothstep(0.,.22,ds.y), gone2=1.-ds.y, fine=smoothstep(30.,80.,ds.w), lod=max(0.,log2(150.*px/1.325/ds.x)), gd=feel.x; vec2 wd=vec2(1.,.20);
+        vec2 fq=(G*(hc-PV)+PV).xy-lamp.xy; float touch=clamp((lamp.w-.2)*1.4,0.,1.)*smoothstep(.40,.06,length(fq)); float k=cor*smoothstep(0.,.22,ds.y), gone2=max(1.-ds.y,touch*.86), fine=smoothstep(30.,80.,ds.w), lod=max(0.,log2(150.*px/1.325/ds.x)), gd=feel.x; vec2 wd=vec2(1.,.20);
         float soft=cnt(nq,3.4), body=0.; vec3 sc2=vec3(0.); float gm=smoothstep(.05,.85,gd); vec3 lo1=mix(vec3(.022,.030,.062),vec3(.070,.018,.004),gm), mi=mix(vec3(.17,.215,.335),vec3(.62,.235,.040),gm), hi=mix(vec3(.80,.92,1.15),vec3(1.45,.86,.34),gm);
         if(soft>.004||ds.z<1.){
         // the letter's body: crisp on the side the wind comes from, crumbling on the other
@@ -196,7 +197,7 @@ void main(){
         body=smoothstep(.40,.60,c0-er*.62*mix(.15,1.,fine)*smoothstep(.15,.55,h3)-gone2*1.25*(.25+.75*mix(n2(nq*vec2(6.,9.)+50.),h3,.55))); float gr=1.-smoothstep(.20,.50,length(cf-jt)); 
         vec2 hn=vec2(cnt(nq-vec2(.03,0.),2.4)-cnt(nq+vec2(.03,0.),2.4),cnt(nq-vec2(0.,.03),2.4)-cnt(nq+vec2(0.,.03),2.4)); vec3 fn=normalize(vec3(hn*2.3+(vec2(h2,h1)-.5)*.34,.72)); float ml=max(0.,dot(fn,normalize(vec3(-.60,.62,.50)))), al=max(0.,dot(fn,normalize(vec3(.62,-.62,.42))));
         float gy=smoothstep(-.60,.60,nq.y); 
-        sc2=mix(lo1,mi,clamp(.18+.62*gy+.75*(ml-.52),0.,1.))*mix(1.,(.62+.52*h3)*(.74+.34*gr),.35+.65*fine); sc2+=hi*pow(ml,3.4)*(.45+.85*gy)*(.55+.60*gr); sc2+=vec3(.55,.75,1.1)*pow(ml,9.)*.55*gm; sc2+=vec3(1.,.36,.06)*pow(al,2.6)*(.06+.85*gd); float gl=step(.984,h1)*gr*(.5+.5*sin(t*(3.+5.*h2)+h3*40.)); sc2+=hi*gl*1.7; sc2*=1.+.7*feel.z;
+        sc2=mix(lo1,mi,clamp(.18+.62*gy+.75*(ml-.52),0.,1.))*mix(1.,(.62+.52*h3)*(.74+.34*gr),.35+.65*fine); sc2+=hi*pow(abs(ml),3.4)*(.45+.85*gy)*(.55+.60*gr); sc2+=vec3(.55,.75,1.1)*pow(abs(ml),9.)*.55*gm; sc2+=vec3(1.,.36,.06)*pow(abs(al),2.6)*(.06+.85*gd); float gl=step(.984,h1)*gr*(.5+.5*sin(t*(3.+5.*h2)+h3*40.)); sc2+=hi*gl*1.7; sc2*=1.+.7*feel.z;
         }
         // the light it throws into the dark behind it
         float halo=cnt(nq,4.8); col*=1.-.55*halo*k; col+=mix(vec3(.16,.24,.46),vec3(.95,.33,.05),gm)*(halo*.13+soft*.06)*k;
@@ -205,11 +206,11 @@ void main(){
           float up=fract(t*.26+f*.25); vec2 r=nq+vec2(-.10*up+.05*sin(f*5.+t),-up*.62); r.x+=.05*sin(nq.y*9.+f*3.); if(abs(r.y+.72)<.16&&abs(r.x)<1.5){ vec2 rq=r*g2+vec2(n2(r*13.+f*9.+80.),n2(r*13.+140.+f*9.))*2.4; rq.x+=hh2(vec2(floor(rq.y)+900.,f+7.))*9.; vec2 c2=floor(rq)+f*53.+400., w2=fract(rq)-.5; float a2=hh2(c2+77.); ds2+=step(.86,a2)*smoothstep(.16,0.,abs(r.y+.72))*smoothstep(0.,.12,up)*(1.-up)*smoothstep(1.5,.2,abs(r.x))*(1.-smoothstep(.08,.34,length(w2-(vec2(hh2(c2+31.),hh2(c2+59.))-.5)*.6)))*(.3+hh2(c2+9.)); } }
         vec3 dc=mix(mi,hi,.62)*1.2; col=mix(col,sc2,body*k); col+=dc*(ds1*mix(.45,1.,fine)*(1.-body*.8)+ds2*.55*(1.-body))*k; } } }
     /* tear line along the lower lid */
-    float tm=-eL; float men=exp(-pow((tm-.016-.010*n2(vec2(l.x*6.,8.)))/.0065,2.)); float br=smoothstep(.40,.80,n2(vec2(l.x*3.3+3.,1.)))*(.12+.88*smoothstep(.35,.75,n2(vec2(l.x*17.,4.)))); vec2 kx=vec2(l.x+.50,0.); col+=gone*men*(vec3(.55,.68,.95)*(.05+.85*exp(-kx.x*kx.x*3.2))*br+vec3(1.,.6,.3)*lamp.w*1.0*br*exp(-pow((l.x-lamp.x)*1.5,2.)));
+    float tm=-eL; float men=exp(-pow(abs((tm-.016-.010*n2(vec2(l.x*6.,8.)))/.0065),2.)); float br=smoothstep(.40,.80,n2(vec2(l.x*3.3+3.,1.)))*(.12+.88*smoothstep(.35,.75,n2(vec2(l.x*17.,4.)))); vec2 kx=vec2(l.x+.50,0.); col+=gone*men*(vec3(.55,.68,.95)*(.05+.85*exp(-kx.x*kx.x*3.2))*br+vec3(1.,.6,.3)*lamp.w*1.0*br*exp(-pow(abs((l.x-lamp.x)*1.5),2.)));
   }
   /* ------- skin */
   float sk=max(sU,sL);
-  if(sk>.001){ bool u=sU>sL; float e=u?eU:eL; float blur=1.6+3.2*smoothstep(.02,.40,e); vec2 q=vec2(l.x*.95,(u?e:-e)*.80+(u?.1:.6)); vec4 tx=texture(tS,q,blur), t2=texture(tS,q*2.7+.3,blur+.5); vec2 bp=(tx.rg-.5)*vec2(.42,.62)+(t2.rg-.5)*.30; bp.y+=.09*sin(e*30.+3.*n2(vec2(l.x*2.2,e*6.)))*smoothstep(.10,.3,e);
+  if(sk>.001){ bool u=sU>sL; float e=u?eU:eL; float blur=1.6+3.2*smoothstep(.02,.40,e); vec2 q=vec2(l.x*.95,(u?e:-e)*.80+(u?.1:.6)); float sl0=max(0.,log2(486.*pl)); vec4 tx=textureLod(tS,q,sl0+blur), t2=textureLod(tS,q*2.7+.3,sl0+1.43+blur+.5); vec2 bp=(tx.rg-.5)*vec2(.42,.62)+(t2.rg-.5)*.30; bp.y+=.09*sin(e*30.+3.*n2(vec2(l.x*2.2,e*6.)))*smoothstep(.10,.3,e);
     float wl=u?.045:.135*(1.-.10*l.x*l.x); float mg=smoothstep(wl+.035,wl-.02,e); // the wet edge of the lid
     vec3 al=mix(vec3(.235,.120,.078),vec3(.165,.074,.047),tx.a); al*=.82+.22*tx.b; al=mix(al,vec3(.34,.105,.080)*(.8+.4*tx.a),mg*(u?.45:1.));
     float cz=u?.62+.05*l.x:.50; float cr2=(e-cz)/.09; float crease=exp(-cr2*cr2);
@@ -222,16 +223,16 @@ void main(){
     // light escaping through the seam catches both edges
     c+=(vec3(.55,.72,1.)*exp(-e*20.)*.5+vec3(.4,.55,.9)*exp(-e*5.)*.07)*line*exp(-l.x*l.x*.22);
     if(!u){ float ol=smoothstep(.0,.03,e)*smoothstep(wl+.05,wl,e); c+=vec3(.5,.62,.85)*.05*ol*wet*fall; }
-    col=mix(col,c*(.16+.84*(1.-shut)+.10*shut),sk); }
+    c*=.16+.84*(1.-shut)+.10*shut; col=sk>.982?c:sk<.014?col:mix(col,c,sk); }
   /* ------- lashes */
   if(gone>0.){ float ks=mix(-.80,1.,smoothstep(.10,.80,yU-yL)/1.); ks=ks<0.?min(ks,-.16):max(ks,.16); float yy=(l.y-up(l.x*.97))/ks; float a=0.; vec2 q=vec2(l.x*.265+.5,yy*.62+.012); if(q.y>0.&&q.y<1.) { float lb=3.1+2.0*smoothstep(.0,.6,q.y), ld=exp2(lb)*.42; vec2 k=ld*vec2(1.,.6)/vec2(2048.,1024.); a=(textureLod(tL,q+k,lb).r+textureLod(tL,q-k,lb).r+textureLod(tL,q+k.yx*vec2(-1.,1.),lb).r)/3.; }
     vec2 q2=vec2(l.x*.265+.5,(lo(l.x*.98)-.10-l.y)*.75+.012); if(q2.y>0.&&q2.y<1.) a=max(a,textureLod(tL,q2,3.7+1.4*q2.y).g*.85);
-    a=clamp(a*1.75,0.,.97); a=max(a,.75*exp(-pow((l.y-up(l.x)-.035)/.050,2.))*(.45+.55*n2(vec2(l.x*13.,2.)))); vec3 lc=vec3(.0012,.0010,.0012)+vec3(1.,.55,.25)*lamp.w*.012/(1.+D2(l-lamp.xy)*2.); col=mix(col,lc*(1.-.6*shut),a*gone*(1.-.55*shut));
+    a=clamp(a*1.75,0.,.97); a=max(a,.75*exp(-pow(abs((l.y-up(l.x)-.035)/.050),2.))*(.45+.55*n2(vec2(l.x*13.,2.)))); vec3 lc=vec3(.0012,.0010,.0012)+vec3(1.,.55,.25)*lamp.w*.012/(1.+D2(l-lamp.xy)*2.); col=mix(col,lc*(1.-.6*shut),a*gone*(1.-.55*shut));
     // the few right against the glass, far out of focus
     vec2 q3=vec2(s.x*.36/max(1.,asp*.72)+.5+.02*lamp.x,.62+.30*(s.y-.30*yU)/hh); float big=textureLod(tL,q3+vec2(.005,.004),5.4).b+textureLod(tL,q3-vec2(.005,.004),5.4).b; float bk=clamp(big*.85,0.,.72)*smoothstep(.2,1.4,yU-yL)*smoothstep(4.,7.,D); col=mix(col,vec3(.004,.004,.006),bk); }
   /* ------- the hair of light it all starts with */
   if(line>0.){ float y=abs(l.y-seam); float ln=smoothstep(pl*1.1,0.,y-pl*.2)*1.6+exp(-y*26.)*.10+exp(-y*7.)*.03; float ax=abs(p.x)/asp; ln*=smoothstep(.16,.0,yU-yL); col+=vec3(.62,.78,1.)*ln*line*smoothstep(linp+.02,linp-.02,p.x/asp*.5+.5)*(1.-.45*ax*ax); }
-  col*=expo; col=aces(col); col=pow(col,vec3(1./2.2)); vec2 vq=v-.5; col*=1.-dot(vq,vq)*.62; col+=(hs(uint(gl_FragCoord.x)*1973u+uint(gl_FragCoord.y)*9277u+uint(t*60.)*26699u)-.5)*.026*smoothstep(0.,.04,dot(col,vec3(.4))+.02);
+  col*=expo; col=aces(col); col=pow(abs(col),vec3(1./2.2)); vec2 vq=v-.5; col*=1.-dot(vq,vq)*.62; col+=(hs(uint(gl_FragCoord.x)*1973u+uint(gl_FragCoord.y)*9277u+uint(t*60.)*26699u)-.5)*.026*smoothstep(0.,.04,dot(col,vec3(.4))+.02);
   o=vec4(max(col,0.)*(1.-black),1.); }`;
 // the curtain: black that opens from the middle on to the page behind it
 const F_OPEN = H + `in vec2 v; out vec4 o; uniform vec2 R; uniform float asp,k,line,t; void main(){ vec2 p=(v*2.-1.)*vec2(asp,1.); float l=length(p*vec2(.82,1.18)), m=length(vec2(asp,1.)); float n=n2(p*3.+9.)*.05+hh2(floor(gl_FragCoord.xy/1.6))*.10; float e=k*(m+.75)-.25; float a=smoothstep(e-.16,e+.16,l+n); vec3 c=vec3(0.);
@@ -247,7 +248,7 @@ void main(){ vec2 q=(v-.5)*vec2(3.4133,1.7067); o=vec4(n(q,d0,x0),n(q,d1,x1),0.,
 export class Eye {
   constructor(cv, { dpr = 1, small = false } = {}) {
     this.cv = cv; const gl = this.gl = cv.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: false, depth: false, stencil: false, powerPreference: 'high-performance', desynchronized: false });
-    if (!gl) throw new Error('no webgl2'); this.dpr = dpr; this.small = small; this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.tex = {}; this.progs = {}; this.w = this.h = 1; this.q = 1;
+    if (!gl) throw new Error('no webgl2'); if (cv.addEventListener) cv.addEventListener('webglcontextlost', () => { if (this.live && this.onlost) this.onlost(); }); this.dpr = dpr; this.small = small; this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.tex = {}; this.progs = {}; this.w = this.h = 1; this.q = 1;
   }
   _prog(name, vs, fs) { const gl = this.gl, p = gl.createProgram(); for (const [k, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) { const s = gl.createShader(k); gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(p, s); gl.deleteShader(s); (p.sh = p.sh || []).push(s); } gl.linkProgram(p); p.u = {}; this.progs[name] = p; return p; }
   use(name) { const gl = this.gl, p = this.progs[name]; if (!p.ok) { if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(`eye ${name}: ${gl.getProgramInfoLog(p)} ${p.sh.map((s) => gl.getShaderInfoLog(s) || '').join(' ')}`); p.ok = 1; } gl.useProgram(p); this.p = p; return p; }
@@ -315,8 +316,8 @@ export class Show {
   // born: seconds already spent before the first frame; cap: when the black must open whatever happens
   constructor(eye, { fast = false, born = 0, cap = 5.6, post = () => {} } = {}) {
     this.e = eye; this.fast = fast; this.t = 0; this.born = born; this.cap = cap; this.post = post; this.ph = 'open'; this.pt = 0; this.ready = false; this.may = this.full = false; this.go = false; this.tapped = -1; this.blink = -1; this.surge = 0; this.hw = 0;
-    this.gx = new Spring(0, 43, 0.86); this.gy = new Spring(-0.03, 43, 0.86); this.px = new Spring(0.5, 60); this.py = new Spring(-0.4, 60); this.lw = new Spring(0.16, 22); this.ls = new Spring(0, 26); this.pu = new Spring(0.56, 9, 0.9); this.li = new Spring(0, 20);
-    this.p = { x: 0, y: 0, on: false, down: false, at: -9 }; this.mic = [0, 0, 0]; this.O = 0; this.want = 0; this.load = new Spring(0, 6); this.wt = 9; this.wk = 0; this.fullAt = -1; this.hold = new Spring(0, 5.5, 1); this.al = new Spring(0, 15, 0.7); this.sq = new Spring(0, 8); this.downAt = -9; this.rp = new Float32Array(16); this.ri = 0; this.rx = this.ry = 9; this.glance = -9; this.ft = 16; this.slow = 0; this.nf = 0;
+    this.gx = new Spring(0, 30, 1); this.gy = new Spring(-0.03, 30, 1); this.px = new Spring(0.5, 60); this.py = new Spring(-0.4, 60); this.lw = new Spring(0.16, 22); this.ls = new Spring(0, 26); this.pu = new Spring(0.56, 9, 0.9); this.li = new Spring(0, 20);
+    this.p = { x: 0, y: 0, on: false, down: false, at: -9 }; this.mic = [0, 0, 0]; this.O = 0; this.want = 0; this.load = new Spring(0, 6); this.wt = 9; this.wk = 0; this.fullAt = -1; this.hold = new Spring(0, 5.5, 1); this.al = new Spring(0, 15, 1); this.sq = new Spring(0, 8); this.downAt = -9; this.rp = new Float32Array(16); this.ri = 0; this.rx = this.ry = 9; this.glance = -9; this.ft = 16; this.slow = 0; this.nf = 0;
   }
   input(m) {
     if (m.k === 'p') { const p = this.p; if (!p.on && this.t - p.at > 0.4) { this.px.x = m.x * this.e.hh * this.e.w / this.e.h; this.py.x = m.y * this.e.hh; this.px.v = this.py.v = 0; } const hx = m.x * this.e.hh * this.e.w / this.e.h, hy = m.y * this.e.hh, fresh = m.down && !p.down; if (fresh) this.downAt = this.t; const far = Math.hypot(hx - this.rx, hy - this.ry), dt = Math.max(0.008, this.t - p.at); if (p.on) this.sp = (this.sp || 0) * 0.6 + 0.4 * Math.hypot(m.x - p.x, m.y - p.y) / dt; else this.sp = 0;
@@ -324,14 +325,16 @@ export class Show {
     else if (m.k === 'load') { if (m.p > this.want + 0.03) { this.wt = 0; this.wk = m.p >= 0.999 ? 1.5 : 0.75; if (this.t - this.glance > 2.6) this.glance = this.t; } this.want = Math.max(this.want, m.p); }
     else if (m.k === 'up') { this.p.on = this.p.down = false; this.p.at = this.t; }
     else if (m.k === 'tap') { if (this.ph === 'open') this.go = true; else if (this.ph === 'look' && this.tapped < 0) { this.tapped = this.t; this.blink = this.t; } }
-    else if (m.k === 'go') this.go = true; else if (m.k === 'ready') this.ready = true; else if (m.k === 'may') this.may = true; else if (m.k === 'full') { if (!this.full) this.fullAt = this.t; this.full = true; this.want = 1; } else if (m.k === 'wink') { if (this.ph === 'look' && this.blink < 0) this.blink = this.t; }
+    else if (m.k === 'go') this.go = true; else if (m.k === 'ready') this.ready = true; else if (m.k === 'may') this.may = true; else if (m.k === 'full') { if (!this.full) this.fullAt = this.t; this.full = true; this.want = 1; } else if (m.k === 'wink') { this.surge = Math.max(this.surge, 0.10); this.squint = 1; }
   }
   drop(x, y, a) { const i = (this.ri++ % 4) * 4, r = this.rp; r[i] = x; r[i + 1] = y; r[i + 2] = 0; r[i + 3] = a; }
   phase(n) { this.ph = n; this.pt = this.t; }
   // one frame. Returns false when it is all over.
   step(dt, ms) {
     const e = this.e; this.t += dt; const t = this.t, a = e.w / e.h, hh = e.hh, P = this.p; let q = t - this.pt; const abs = t + this.born;
-    if (ms) { this.nf++; if (this.nf > 8 && ms < 90) { this.ft += (ms - this.ft) * 0.15; this.slow = this.ft > 21 ? this.slow + 1 : 0; if (this.slow > 7 && e.q > 0.5) { e.q *= 0.8; this.slow = 0; this.ft = 16; e.size(e.cw, e.ch); } } }
+    if (ms) { this.nf++; if (this.nf > 8 && ms < 90) { this.ft += (ms - this.ft) * 0.15; this.slow = this.ft > 22 ? this.slow + 1 : 0;
+      if (this.trial && this.nf > this.trial.n + 45) { if (this.ft > this.trial.ft * 0.88) { this.keepQ = true; this.newQ = this.trial.q; if (this.blink < 0) this.blink = t; } this.trial = null; } // fewer pixels did not help: the phone is holding the rate itself (low power), so give the picture back
+      else if (!this.trial && !this.keepQ && this.newQ == null && this.slow > 14 && e.q > 0.55 && this.ph === 'look' && this.blink < 0) { this.trial = { ft: this.ft, q: e.q, n: this.nf + 20 }; this.newQ = e.q * 0.76; this.blink = t; this.slow = 0; } } }
     if (this.ph === 'open') { const quick = this.go || this.fast; if (quick && !this.quick) { this.quick = true; this.from = this.O; this.q0 = t; } this.O = quick ? mx(this.from, 1, sm(rm(t - this.q0, 0, this.fast ? 0.40 : 0.30))) : seg(q, O_SLOW); if (this.O >= 0.999) { this.phase('look'); q = 0; } }
     if (this.ph === 'look') { const auto = (q > (this.fast ? 0.12 : 1.65) && this.ready && this.full && !P.down && t - this.fullAt > (this.fast ? 0.1 : 0.62)) || (this.may && P.down && this.hold.x > 0.93 && t - this.downAt > 1.5) || abs > this.cap - 1.25; if (this.go || (this.tapped >= 0 && t - this.tapped > 0.27) || auto) { this.dur = this.go || this.fast || this.tapped >= 0 ? 0.72 : 0.92; this.D0 = this.D || 7; this.pu0 = this.pu.x; this.phase('dive'); q = 0; this.post({ k: 'dive' }); } }
     if (this.ph === 'dive' && q >= this.dur) { this.phase('black'); q = 0; e.empty(); }
@@ -340,18 +343,18 @@ export class Show {
     /* what it feels: rings on the water, the count, a finger that stays, a finger that startles */
     for (let i = 0; i < 16; i += 4) if (this.rp[i + 3]) { this.rp[i + 2] += dt; if (this.rp[i + 2] > 2.4) this.rp[i + 3] = 0; } this.wt += dt; { const w = this.want * 100, c = this.cnt || 0; // the count never stands still for long: it runs to what is really there, then creeps, and waits short of the next chapter
       this.cnt = this.want >= 1 ? Math.min(100, c + dt * Math.max(60, (100 - c) * 7)) : Math.min(99, c + dt * (c < w ? 4 + (w - c) * 2.6 : c < w + 5 ? 1.1 : 0)); } const ld = this.cnt / 100; if (t - P.at > 0.12) this.sp = (this.sp || 0) * Math.exp(-dt * 9);
-    const hold = this.hold.to(P.down && t - this.downAt > 0.20 && this.ph !== 'open' ? 1 : 0, dt, P.down ? 3.6 : 7), al = this.al.to(cl(((this.sp || 0) - 2.2) / 5), dt, (this.sp || 0) > 2.2 ? 26 : 5);
+    const hold = this.hold.to(P.down && t - this.downAt > 0.20 && this.ph !== 'open' ? 1 : 0, dt, P.down ? 3.6 : 7), al = this.al.to(cl(((this.sp || 0) - 4) / 9), dt, (this.sp || 0) > 4 ? 13 : 4);
     /* where it looks */
-    const live = P.on && t - P.at < 1.6 || P.down; let tx = 0, ty = 0; if (live) { tx = P.x; ty = P.y; } else if (this.ph === 'look' && t - this.glance < 0.62) { tx = 0.05; ty = -0.95; } else if (this.ph === 'look') { let i = 0; const w = q > 3.9 ? 1.5 + ((q - 1.5) % 2.4) : q; while (i < LOOK.length - 1 && w >= LOOK[i + 1][0]) i++; tx = LOOK[i][1]; ty = LOOK[i][2]; } else if (this.ph === 'open') { tx = LOOK[0][1]; ty = LOOK[0][2]; }
-    const m = this.mic; if (t > m[2]) { const r = (n) => (Math.abs(Math.sin(t * 91.7 + n) * 43758.5) % 1) - 0.5; m[0] = r(1) * 0.012; m[1] = r(2) * 0.008; m[2] = t + 0.22 + 0.7 * (r(3) + 0.5); }
-    const dv = this.ph === 'dive' ? q / this.dur : 0, still = 1 - sm(rm(dv, 0, 0.35)); const gx = this.gx.to((tx * 0.29 + m[0] + 0.004 * Math.sin(t * 1.7)) * still, dt), gy = this.gy.to((ty * 0.23 + m[1]) * still, dt);
+    const live = P.on && t - P.at < 1.6 || P.down; let tx = 0, ty = 0; if (live) { tx = P.x; ty = P.y; } else if (this.ph === 'look') { let i = 0; const w = q > 3.9 ? 1.5 + ((q - 1.5) % 2.4) : q; while (i < LOOK.length - 1 && w >= LOOK[i + 1][0]) i++; tx = LOOK[i][1]; ty = LOOK[i][2]; } else if (this.ph === 'open') { tx = LOOK[0][1]; ty = LOOK[0][2]; }
+    const m = this.mic; if (t > m[2]) { const r = (n) => (Math.abs(Math.sin(t * 91.7 + n) * 43758.5) % 1) - 0.5; m[0] = r(1) * 0.007; m[1] = r(2) * 0.005; m[2] = t + 0.22 + 0.7 * (r(3) + 0.5); }
+    const dv = this.ph === 'dive' ? q / this.dur : 0, still = 1 - sm(rm(dv, 0, 0.35)); const gw = live ? 15 : this.ph === 'open' ? 34 : 17, gx = this.gx.to((tx * 0.29 + m[0] + 0.004 * Math.sin(t * 1.7)) * still, dt, gw), gy = this.gy.to((ty * 0.23 + m[1]) * still, dt, gw); // it follows a finger the way eyes follow things: smoothly
     /* the lamp in the visitor's hand */
-    const lx = this.px.to(live ? P.x * hh * a : 0.5, dt, live ? 60 : 6), ly = this.py.to(live ? P.y * hh : -0.4, dt, live ? 60 : 6), lw = this.lw.to(live ? 1 : 0.16, dt), ls = this.ls.to(live ? 1 : 0, dt);
+    const lx = this.px.to(live ? P.x * hh * a : 0.5, dt, live ? 30 : 5), ly = this.py.to(live ? P.y * hh : -0.4, dt, live ? 30 : 5), lw = this.lw.to(live ? 1 : 0.16, dt), ls = this.ls.to(live ? 1 : 0, dt);
     /* the pupil: small in the light, wide when it finds you */
-    if (this.blink >= 0 && t - this.blink > 0.12) this.surge = Math.max(this.surge, 0.16); this.surge *= Math.exp(-dt * 1.6); const near = Math.hypot(lx - gx * 1.7, ly - gy * 1.7); let pt = live ? 0.22 + 0.22 * sm(rm(near, 0.1, 1.5)) : this.ph === 'open' ? (this.O > 0.5 ? 0.33 : 0.56) : q > 1.42 ? 0.47 : 0.36; pt += this.surge + 0.006 * Math.sin(t * 2.3) + 0.004 * Math.sin(t * 5.1); pt += 0.20 * hold - 0.10 * al + (this.wt < 0.5 ? 0.035 * this.wk : 0); if (this.e.tex.tN) pt = Math.max(pt + 0.03, 0.455); const glare = this.sq.to(live && near < 0.75 ? (1 - near / 0.75) * (1 - hold) : 0, dt); let pu = this.pu.to(pt, dt, pt < this.pu.x ? 13 : 7);
+    if (this.blink >= 0 && t - this.blink > 0.12) this.surge = Math.max(this.surge, 0.16); this.surge *= Math.exp(-dt * 1.6); this.squint = (this.squint || 0) * Math.exp(-dt * 5); this.sqv = (this.sqv || 0) + (this.squint - (this.sqv || 0)) * (1 - Math.exp(-dt * 16)); const near = Math.hypot(lx - gx * 1.7, ly - gy * 1.7); let pt = live ? 0.22 + 0.22 * sm(rm(near, 0.1, 1.5)) : this.ph === 'open' ? (this.O > 0.5 ? 0.33 : 0.56) : q > 1.42 ? 0.47 : 0.36; pt += this.surge + 0.006 * Math.sin(t * 2.3) + 0.004 * Math.sin(t * 5.1); pt += 0.20 * hold - 0.10 * al + (this.wt < 0.5 ? 0.035 * this.wk : 0); if (this.e.tex.tN) pt = Math.max(pt + 0.03, 0.455); const glare = this.sq.to(live && near < 0.75 ? (1 - near / 0.75) * (1 - hold) : 0, dt); let pu = this.pu.to(pt, dt, pt < this.pu.x ? 13 : 7);
     /* blink */
-    let b = 0; if (this.blink >= 0) { const w = t - this.blink; b = w < 0.12 ? sm(w / 0.12) : 1 - sm(rm(w, 0.14, 0.32)); if (w > 0.32) this.blink = -1; }
-    const s = this.pose({ O: this.O, b, gx, gy, lx, ly, lw, ls, pu, dv, hold, al, glare, D: (7.15 - 0.35 * sm(rm(t, 0.3, 3.5))) * (1 - 0.30 * sm(cl(hold))) }); s.rp = this.rp; s.load = ld; s.num = this.cnt; this.as = this.O > 0.5 ? Math.min(1, (this.as || 0) + dt / (this.fast ? 0.5 : 1.0)) : 0; s.solid = sm(this.as) * (1 - sm(rm(dv, 0.0, 0.38))); s.wx = -0.1 + this.wt * 2.1; s.wa = this.wk * Math.exp(-this.wt * 2.4) * rm(this.wt, 0, 0.06); this.D = this.ph === 'dive' ? this.D : s.D; if (hold > 0.05) this.lb = t; if (this.blink < 0 && this.ph === 'look' && live && t - (this.lb || t) > 3.2) { this.blink = t; this.lb = t; } if (!this.lb) this.lb = t; e.draw(s); return true;
+    let b = (this.sqv || 0) * 0.55; if (this.blink >= 0) { const w = t - this.blink; b = w < 0.12 ? mx(b, 1, sm(w / 0.12)) : 1 - sm(rm(w, 0.17, 0.40)); if (this.newQ != null && w >= 0.115) { e.q = this.newQ; this.newQ = null; e.size(e.cw, e.ch); } if (w > 0.40) this.blink = -1; }
+    const s = this.pose({ O: this.O, b, gx, gy, lx, ly, lw, ls, pu, dv, hold, al, glare, D: (7.15 - 0.35 * sm(rm(t, 0.3, 3.5))) * (1 - 0.30 * sm(cl(hold))) }); s.rp = this.rp; s.load = ld; s.num = this.cnt; this.as = this.O > 0.5 ? Math.min(1, (this.as || 0) + dt / (this.fast ? 0.5 : 1.0)) : 0; s.solid = sm(this.as) * (1 - sm(rm(dv, 0.0, 0.38))); s.wx = -0.1 + this.wt * 2.1; s.wa = this.wk * Math.exp(-this.wt * 2.4) * rm(this.wt, 0, 0.06); this.D = this.ph === 'dive' ? this.D : s.D; if (hold > 0.05 || !live || P.down || !this.lb) this.lb = t; if (this.blink < 0 && this.ph === 'look' && t - this.lb > 5.5) { this.blink = t; this.lb = t; } /* it blinks only at somebody who has kept it company for a while, never at the first touch */ e.draw(s); return true;
   }
   // every number the shader needs, from a handful of human ones; the stills are made with this too
   pose({ O = 1, b = 0, gx = 0, gy = 0, lx = 0.5, ly = -0.4, lw = 0.16, ls = 0, pu = 0.38, dv = 0, D = 7, hold = 0, al = 0, glare = 0, t = this.t }) {
@@ -367,7 +370,7 @@ if (typeof window === 'undefined' && typeof self !== 'undefined' && typeof self.
   let eye = null, show = null, early = null; const wait = []; const raf = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16);
   self.onmessage = async ({ data: m }) => { try {
     if (m.k === 'start') { eye = new Eye(m.cv, m); if (early) eye.digits(early); eye.size(m.w, m.h); for (const p of eye.load()) { self.postMessage({ k: 'p', p }); await new Promise((r) => setTimeout(r)); } }
-    else if (m.k === 'play') { show = new Show(eye, { ...m, post: (x) => self.postMessage(x) }); wait.splice(0).forEach((x) => show.input(x)); let last = performance.now(), first = true; const tick = (now) => { try { const ms = now - last; last = now; const on = show.step(cl(ms / 1000, 0.001, 0.05), ms); if (first) { first = false; self.postMessage({ k: 'first' }); } if (on) raf(tick); else { eye.free(); self.postMessage({ k: 'end' }); } } catch (e) { self.postMessage({ k: 'err', m: String(e) }); } }; raf(tick); }
+    else if (m.k === 'play') { eye.onlost = () => { show = null; self.postMessage({ k: 'err', m: 'lost' }); }; show = new Show(eye, { ...m, post: (x) => self.postMessage(x) }); wait.splice(0).forEach((x) => show.input(x)); let last = performance.now(), first = true; const tick = (now) => { if (!show) return; try { const ms = now - last; last = now; const on = show.step(cl(ms / 1000, 0.001, 0.05), ms); if (first) { first = false; self.postMessage({ k: 'first' }); } if (on) raf(tick); else { eye.free(); self.postMessage({ k: 'end' }); } } catch (e) { self.postMessage({ k: 'err', m: String(e) }); } }; raf(tick); }
     else if (m.k === 'size') eye && eye.size(m.w, m.h); else if (m.k === 'num') { if (eye) eye.digits(m); else early = m; self.postMessage({ k: 'num' }); } else if (show) show.input(m); else wait.push(m);
   } catch (e) { self.postMessage({ k: 'err', m: String(e) }); } };
 }

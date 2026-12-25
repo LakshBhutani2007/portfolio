@@ -115,7 +115,7 @@ void main(){ vec3 V=cameraPosition-w; float D=length(V); V/=D; vec3 N=normalize(
   float dfade=1.-smoothstep(12.,60.,D); N=normalize(N+(T*bm.x+B*bm.y)*mix(.35,1.,dfade));
   float wet=1.-smoothstep(.15,.75+s2.b*.5,w.y); alb*=1.-.62*wet; float occ=ao*flAO*(.5+.5*smoothstep(-.2,1.6,w.y));
   // moon
-  float ln=dot(ML,Ns), lt=dot(ML,T), c2=(ln*ln-lt*lt)/(ln*ln+lt*lt+1e-3), cs=mix(1.,smoothstep(-.10,.16,c2-t*sign(lt)),inC); float z=zeta(w); int gi=int(clamp(floor((11.-z)/11.),0.,7.)); float band=.42+.58*smoothstep(.38,.6,texture(tW,vec2((w.x-w.y*.8333)*.021,float(gi)*.37)).b);
+  float ln=dot(ML,Ns), lt=dot(ML,T), c2=(ln*ln-lt*lt)/(ln*ln+lt*lt+1e-3), cs=mix(1.,smoothstep(-.10,.16,c2-t*sign(lt)),inC); float z=zeta(w); int gi=int(clamp(floor((11.-z)/11.),0.,7.)); float band=.42+.58*smoothstep(.38,.6,textureGrad(tW,vec2((w.x-w.y*.8333)*.021,float(gi)*.37),vec2(dFdx((w.x-w.y*.8333)*.021),0.),vec2(dFdy((w.x-w.y*.8333)*.021),0.)).b);
   float mo=max(0.,dot(N,ML)); float ms=gap(z)*band*cs*smoothstep(-.05,.12,ln)*(ao*.6+.4)*(sh? smoothstep(${TOP}.2,${TOP - 1}.0,w.y):1.)*(ia.x>29.? .35:1.)*(1.-.45*min(uRed,1.)); ms=max(ms,(w.x>${XR + 1}.? .34:0.));
   vec3 H=normalize(ML+V); float gl=mix(18.,90.,wet); vec3 c=alb*MC*(mo*ms*2.7) + MC*ms*pow(max(0.,dot(N,H)),gl)*mix(.06,.5,wet)*cav;
   // sky and water bounce

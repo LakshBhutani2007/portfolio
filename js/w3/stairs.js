@@ -55,8 +55,8 @@ vec4 soft(float k){ float x=clamp(k+${K0.toFixed(1)},0.,${(TEXW - 2).toFixed(1)}
 const FRAG = `
 vec3 lamp(vec3 P,vec3 N){ vec3 l=uLamp-P; float d2=dot(l,l); return vec3(1.,.66,.36)*uLampK*(.25+.75*max(0.,dot(N,l)/sqrt(d2+1e-4)))*2.6/(.35+d2); }
 // direct moonlight: the ray only has to clear the inner edge of the coil above
-float moonVis(vec3 P,float k,float dh){ vec2 q=P.xz+ML.xz*dh; float dk=(atan(P.z,P.x)-atan(q.y,q.x))/DA; if(dk>12.) dk-=24.; if(dk<-12.) dk+=24.; float ka=k-24.+dk; float pen=.05+fwidth(length(P.xz)); float open=1.-smoothstep(-pen,pen,length(q)-riAt(P.y+dh)-.03); return max(open,1.-step(-6.,ka)); }
-vec3 caus(vec3 P,vec3 N){ float g=exp(-P.y*.42); if(g<.02) return vec3(0); vec2 q=vec2(atan(P.z,P.x)*.955,P.y*.22+length(P.xz)*.16); float a=texture(uNoi,q*1.15+vec2(uT*.010,uT*.013)).r, b=texture(uNoi,q*1.15+vec2(.37-uT*.012,uT*.009)).r; float c=smoothstep(.35,1.,1.-abs(a-b)*1.5); return (MOON*.10*soft(172.).a+led(179.).rgb*.05)*g*(.34+.14*c)*(.55-.45*N.y); }
+float moonVis(vec3 P,float k,float dh,float fw){ vec2 q=P.xz+ML.xz*dh; float dk=(atan(P.z,P.x)-atan(q.y,q.x))/DA; if(dk>12.) dk-=24.; if(dk<-12.) dk+=24.; float ka=k-24.+dk; float pen=.05+fw; float open=1.-smoothstep(-pen,pen,length(q)-riAt(P.y+dh)-.03); return max(open,1.-step(-6.,ka)); }
+vec3 caus(vec3 P,vec3 N){ float g=exp(-P.y*.42); if(g<.02) return vec3(0); vec2 q=vec2(atan(P.z,P.x)*.96876,P.y*.22+length(P.xz)*.16); float a=texture(uNoi,q*1.15+vec2(uT*.010,uT*.013)).r, b=texture(uNoi,q*1.15+vec2(.37-uT*.012,uT*.009)).r; float c=smoothstep(.35,1.,1.-abs(a-b)*1.5); return (MOON*.10*soft(172.).a+led(179.).rgb*.05)*g*(.34+.14*c)*(.55-.45*N.y); }
 float skyVis(float y,float r){ float d=(Y0-y)/7.5; return 1./(1.+d*d); }
 // haze: warm where steps are still owed, moon blue where they are paid
 vec3 haze(vec3 c,vec3 P,vec3 C){ float z=length(C-P); float ym=mix(C.y,P.y,.7); float k=(Y0-ym)/H; vec4 s=soft(k); vec3 f=s.rgb*vec3(.050,.040,.036)+vec3(.010,.0155,.029)*(.35+.65*s.a); float up=step(Y0-1.,P.y); f=mix(f,vec3(.0085,.0125,.023),up); c=mix(c,f,1.-exp(-z*mix(.017,.028,up)));
@@ -115,7 +115,7 @@ export default {
         // the well: sky light falls down it, warm bounce rises from the coils below
         float inner=1.-smoothstep(0.,WID,r-ri); float paid=s.a, gate=max(paid,1.-smoothstep(0.,34.,k)); float sv=skyVis(P.y,r);
         vec3 cool=MOON*(.016+.26*paid+.10*sv)*(.35+.65*inner*inner)*(.45+.55*N.y+.25*max(0.,-dot(N.xz,P.xz/r)));
-        float mv=N.y>.2?moonVis(P,k,TURN-T-.27)*gate:0.; vec3 h=normalize(V+normalize(ML)); float gl=mix(26.,70.,t.r);
+        float fwr=fwidth(r), mv=N.y>.2?moonVis(P,k,TURN-T-.27,fwr)*gate:0.; vec3 h=normalize(V+normalize(ML)); float gl=mix(26.,70.,t.r);
         E+=s.rgb*vec3(.075,.06,.05)*(.4+.6*inner)+sb.rgb*.030*max(0.,.4-N.y)*vec3(1.,.9,.8);
         vec3 c=alb*(E*1.18+(cool+MOON*mv*(.27+.48*paid)*max(0.,N.y))*ao+lamp(P,N)*ao);
         c+=MOON*mv*pow(max(0.,dot(N,h)),gl)*.20*(.4+t.r)*ao;

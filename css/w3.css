@@ -81,7 +81,7 @@ html.cine:not(.pad) .beat .facts .is-big dt { font-size: 21px; font-stretch: 92%
 html.cine:not(.pad) .beat .facts .is-big dd { font-size: clamp(120px, 44vw, 230px) !important; }
 @media (max-aspect-ratio: 1/1) { html.cine:not(.pad) #tier .beat .facts .is-big dd { font-size: clamp(104px, 36.5vw, 200px) !important; padding-bottom: .1em; } } /* six characters, and a comma that hangs */
 html.cine:not(.pad) .beat .facts .is-in dd { font-stretch: 76%; font-weight: 780; letter-spacing: -0.03em; }
-html.cine:not(.pad) .beat .aside { margin-top: 18px; font-size: 16px; line-height: 1.35; color: var(--ink); } html.cine:not(.pad) .beat .nolink { margin-top: 2px; font-size: 16px; color: var(--ink-2); }
+html.cine:not(.pad) .beat .aside { margin-top: 18px; font-size: 16px; line-height: 1.35; text-wrap: balance; color: var(--ink); } html.cine:not(.pad) .beat .nolink { margin-top: 2px; font-size: 16px; color: var(--ink-2); }
 html.cine:not(.pad) .beat .cta { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
 html.cine:not(.pad) .beat .btn { height: 50px; padding: 0 22px; font-size: 16px; }
 html.cine:not(.pad) #column-seven .beat .aside a { display: inline-block; padding: 12px 0; margin: -4px 0 -12px; background-position: 0 calc(100% - 7px); max-width: 13.6em; font-size: 16px; }
@@ -226,7 +226,7 @@ html.cine .stage { -webkit-user-select: none; user-select: none; -webkit-touch-c
   .w3-veil .v-main { background: linear-gradient(to top, rgba(3,4,8,.95) 0, rgba(3,4,8,.86) 17svh, rgba(3,4,8,.58) 35svh, rgba(3,4,8,.2) 52svh, rgba(3,4,8,0) 66svh), var(--top); }
   .w3-veil .v-hero { background: linear-gradient(to top, rgba(3,4,8,.86) 0, rgba(3,4,8,.8) 6svh, rgba(3,4,8,.6) 25svh, rgba(3,4,8,.2) 53svh, rgba(3,4,8,0) 68svh), var(--top); }
   .w3-veil .v-low { background: linear-gradient(to top, rgba(3,4,8,.93) 0, rgba(3,4,8,.84) 5svh, rgba(3,4,8,.56) 19svh, rgba(3,4,8,.2) 32svh, rgba(3,4,8,0) 44svh), var(--top); }
-  .w3-veil .v-bare { background: var(--top); }
+  .w3-veil .v-bare { background: linear-gradient(to top, rgba(3,4,8,.90) 0, rgba(3,4,8,.82) 14svh, rgba(3,4,8,.62) 27svh, rgba(3,4,8,.20) 38svh, rgba(3,4,8,0) 47svh), var(--top); } /* the metal figures stand clear of it; their reflections, which the captions sit on, do not */
   .w3-veil .v-end { background: linear-gradient(to top, rgba(20,8,8,.78) 0, rgba(20,8,8,.4) 82px, rgba(20,8,8,0) 150px), linear-gradient(to bottom, rgba(12,5,10,.62) 0, rgba(12,5,10,.46) 31svh, rgba(12,5,10,.26) 47svh, rgba(12,5,10,0) 60svh); }
   .w3-veil::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 64px; background: linear-gradient(to top, rgba(2,2,4,.86) 0, rgba(2,2,4,.42) 45%, rgba(2,2,4,0) 100%); } /* the picture runs out into the browser's own dark bar */
 }
@@ -266,3 +266,8 @@ html.pad .w3-veil .v-end { background: linear-gradient(to bottom, rgba(3,4,8,.5)
 /* the steady frame (index.html): the stages keep the height the page was built with, whatever the browser's bars do to 100svh */
 html.steady.cine .stage { height: var(--H, 100svh); }
 html.steady .chapter.overlap { margin-top: calc(-1 * var(--H, 100svh)); }
+/* the docked title of Receipts steps back before the printed receipt pushes it up into the bar */
+html.cine #receipts.unshade .beat-title { opacity: 0 !important; transition: opacity 260ms ease; }
+html.cine:not(.pad) .beat-tall .cta .small { text-wrap: balance; }
+/* between two chapters both shades are out for a moment and the picture is at its brightest: the bar keeps a shade of its own */
+@media (max-aspect-ratio: 1/1) { html:not(.pad).veiled .w3-veil::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 88px; background: linear-gradient(to bottom, rgba(3,4,8,.62), rgba(3,4,8,.40) 50%, rgba(3,4,8,0)); } }

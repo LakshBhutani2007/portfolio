@@ -14,7 +14,7 @@ html.desk .nav::before { height: 92px; background: linear-gradient(to bottom, rg
 /* the darkening is a pool of night in the corner the words stand in; it has no edge anywhere */
 .dk-l .dk-low { background: radial-gradient(74% 104% at 0% 104%, rgba(var(--shade), .93) 0%, rgba(var(--shade), .88) 28%, rgba(var(--shade), .7) 49%, rgba(var(--shade), .34) 71%, rgba(var(--shade), .1) 88%, rgba(var(--shade), 0) 100%); }
 .dk-r .dk-low { background: radial-gradient(68% 124% at 104% 88%, rgba(var(--shade), .93) 0%, rgba(var(--shade), .87) 30%, rgba(var(--shade), .66) 52%, rgba(var(--shade), .32) 73%, rgba(var(--shade), .1) 89%, rgba(var(--shade), 0) 100%); }
-.dk-alt { background: radial-gradient(68% 88% at 98% 104%, rgba(var(--shade), .95) 0%, rgba(var(--shade), .9) 34%, rgba(var(--shade), .7) 56%, rgba(var(--shade), .32) 76%, rgba(var(--shade), .1) 90%, rgba(var(--shade), 0) 100%); }
+.dk-alt { background: radial-gradient(86% 100% at 98% 104%, rgba(var(--shade), .95) 0%, rgba(var(--shade), .9) 34%, rgba(var(--shade), .7) 56%, rgba(var(--shade), .32) 76%, rgba(var(--shade), .1) 90%, rgba(var(--shade), 0) 100%); }
 .dk-l .dk-top { background: radial-gradient(58% 62% at 4% 4%, rgba(var(--shade), .8) 0%, rgba(var(--shade), .6) 36%, rgba(var(--shade), .24) 70%, rgba(var(--shade), 0) 100%); }
 .dk-r .dk-top { background: radial-gradient(62% 66% at 92% 6%, rgba(var(--shade), .8) 0%, rgba(var(--shade), .6) 40%, rgba(var(--shade), .24) 72%, rgba(var(--shade), 0) 100%); }
 
@@ -150,3 +150,10 @@ html.desk .hl-sel option { cursor: default; }
 html.desk #portrait .pt-text { grid-area: auto; position: absolute; left: var(--dk-m); bottom: clamp(38px, 7.4vh, 84px); margin: 0; }
 html.desk #portrait .pt-text .lead { font-size: clamp(84px, min(11vw, 21vh), 216px); line-height: .84; font-stretch: 76%; font-weight: 780; letter-spacing: -.018em; color: #f3f4f1; max-width: 5.4em; }
 html.desk #portrait .pt-text .small { margin-top: 24px; font-size: 18px; color: #dfe1dc; }
+
+/* Mocklytics ends on a field of lit lamps: a shade in the corner where the words are, running on below the stage for the same reason as the opening's */
+html.desk #mocklytics .stage { overflow: visible; overflow-x: clip; }
+html.desk #mocklytics .stage::before { content: ""; position: absolute; inset: 0; bottom: -60svh; pointer-events: none; opacity: 0; transition: opacity 600ms ease; background: radial-gradient(54% 76svh at 4% 88svh, rgba(var(--shade), .88) 0%, rgba(var(--shade), .70) 42%, rgba(var(--shade), .26) 76%, rgba(var(--shade), 0) 100%); }
+html.desk #mocklytics.is-on .stage::before { opacity: 1; }
+/* Off the screen: the words' left edge reached on to the second photograph */
+html.desk #field .dk-low { background: linear-gradient(to left, rgba(var(--shade), .93) 0%, rgba(var(--shade), .88) 38%, rgba(var(--shade), .6) 45%, rgba(var(--shade), .2) 56%, rgba(var(--shade), 0) 70%); }
