@@ -109,11 +109,15 @@ void main(){ vec2 p=(v*2.-1.)*1.25; float r2=dot(p,p); vec3 d=vec3(2.*p,1.-r2)/(
   c*=smoothstep(1.62,.9,length(p)); c=mix(c,c*c*1.7,.45); o=vec4(sqrt(clamp(c,0.,1.)),smoothstep(-.02,.03,el)); }`;
 
 const F_MAIN = H + `in vec2 v; out vec4 o;
-uniform vec2 R; uniform float dive,sw,asp,hh,D,t,pup,yU,yL,seam,line,linp,expo,black,inn,refl,shut,wide,rot; uniform mat3 G; uniform vec4 lamp,rp[4]; uniform vec3 feel; uniform vec3 K; uniform sampler2D tA,tB,tE,tV,tL,tS;
+uniform vec2 R; uniform float dive,sw,asp,hh,D,t,pup,yU,yL,seam,line,linp,expo,black,inn,refl,shut,wide,rot; uniform mat3 G; uniform vec4 lamp,rp[4]; uniform vec3 feel; uniform vec3 K; uniform vec4 ds; uniform sampler2D tA,tB,tE,tV,tL,tS,tN;
 const vec3 PV=vec3(0.,0.,-1.68); const float ZC=-.79, RC=1.325;
 float sph(vec3 ro,vec3 rd,vec3 c,float r){ vec3 q=ro-c; float b=dot(q,rd),d=b*b-dot(q,q)+r*r; return d<0.?-1.:-b-sqrt(d); }
 vec4 irA(vec2 q,vec2 g){ vec4 c=textureGrad(tA,q,vec2(g.x,0.),vec2(0.,g.y)); c.rgb*=c.rgb; return c; }
 float D2(vec2 a){ return dot(a,a); }
+// the count: sand that lifts off the dunes and holds the shape of a number for a moment. tN: r the number now, g the one before it, one unit is the height of a digit.
+// ds: size, how solid, how far the change from the last number has come, grains per unit
+float cnt(vec2 q,float lod){ vec2 u=q/vec2(3.4133,1.7067)+.5; vec2 e=min(u,1.-u); if(min(e.x,e.y)<.004) return 0.; return textureLod(tN,vec2(u.x,u.y),lod).r; }
+float cn2(vec2 q,float r,float lod){ vec2 u=q/vec2(3.4133,1.7067)+.5; vec2 e=min(u,1.-u); if(min(e.x,e.y)<.004) return 0.; vec2 c=textureLod(tN,u,lod).rg; return mix(c.g,c.r,smoothstep(r*.7,r*.7+.3,ds.z)); }
 // rings on the wet surface where a finger touched it: how steep the water stands at p
 vec2 rings(vec2 p){ vec2 g=vec2(0.); for(int i=0;i<4;i++){ if(rp[i].w<.004) continue; vec2 q=p-rp[i].xy; float r=length(q)+1e-3, w=r-rp[i].z*1.55; g+=q/r*rp[i].w*exp(-w*w*30.)*sin(w*24.)*exp(-rp[i].z*1.5)*smoothstep(0.,.10,r); } return g; }
 vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
@@ -181,7 +185,25 @@ void main(){
       float lsh=textureLod(tL,vec2(surf.x*.30+.5,clamp((1.18-surf.y*1.02)*.62-.10,.0,.98)),2.2).r; float shade=1.-.85*clamp(lsh*1.6,0.,1.)*smoothstep(.05,.55,surf.y); shade*=smoothstep(.0,.28,-eU)*.9+.1;
       vec3 add=e*F*ex*shade*mix(.55*smoothstep(1.9,1.0,length(surf.xy)),1.,cor)*mix(1.,.50+.50*pm0,cor);
       vec3 lw=G*(lp-surf); lw=normalize(lw); float al=acos(clamp(dot(rw,lw),-1.,1.)); float li=lamp.z; add+=vec3(1.,.74,.46)*li*F*(170.*exp(-pow(al/.050,2.))+22.*exp(-al*11.)+1.6*exp(-al*2.6))*vec3(1.,.86,.70); // the wet highlight
-      col+=add*(1.-inn); }
+      col+=add*(1.-inn);
+      if(ds.y>.003&&cor>.01){ vec2 np=mix(rw.xy/(1.+max(rw.z,-.6)),rr3.xy/(1.+max(rr3.z,-.6)),.86); vec2 nq=(np-vec2(0.,.012))/ds.x; if(abs(nq.x)<2.6&&abs(nq.y)<1.35){
+        float k=cor*smoothstep(0.,.22,ds.y), gone2=1.-ds.y, fine=smoothstep(30.,80.,ds.w), lod=max(0.,log2(150.*px/1.325/ds.x)), gd=feel.x; vec2 wd=vec2(1.,.20);
+        float soft=cnt(nq,3.4), body=0.; vec3 sc2=vec3(0.); float gm=smoothstep(.05,.85,gd); vec3 lo1=mix(vec3(.022,.030,.062),vec3(.070,.018,.004),gm), mi=mix(vec3(.17,.215,.335),vec3(.62,.235,.040),gm), hi=mix(vec3(.80,.92,1.15),vec3(1.45,.86,.34),gm);
+        if(soft>.004||ds.z<1.){
+        // the letter's body: crisp on the side the wind comes from, crumbling on the other
+        vec2 gq=nq*ds.w+vec2(n2(nq*31.+5.),n2(nq*31.+70.))*2.6; gq.x+=hh2(vec2(floor(gq.y)+500.,3.))*7.; vec2 cl=floor(gq), cf=fract(gq)-.5; float h1=hh2(cl+300.), h2=hh2(cl+811.), h3=hh2(cl+1507.); vec2 jt=(vec2(h1,h2)-.5)*.5;
+        float c0=cn2(nq,h3,lod), lee=clamp((cnt(nq-wd*.10,2.6)-cnt(nq+wd*.10,2.6))*.5+.5,0.,1.); float er=smoothstep(.50,.80,lee)*smoothstep(.30,.75,n2(nq*vec2(9.,16.)-vec2(t*.8,0.)));
+        body=smoothstep(.40,.60,c0-er*.62*mix(.15,1.,fine)*smoothstep(.15,.55,h3)-gone2*1.25*(.25+.75*mix(n2(nq*vec2(6.,9.)+50.),h3,.55))); float gr=1.-smoothstep(.20,.50,length(cf-jt)); 
+        vec2 hn=vec2(cnt(nq-vec2(.03,0.),2.4)-cnt(nq+vec2(.03,0.),2.4),cnt(nq-vec2(0.,.03),2.4)-cnt(nq+vec2(0.,.03),2.4)); vec3 fn=normalize(vec3(hn*2.3+(vec2(h2,h1)-.5)*.34,.72)); float ml=max(0.,dot(fn,normalize(vec3(-.60,.62,.50)))), al=max(0.,dot(fn,normalize(vec3(.62,-.62,.42))));
+        float gy=smoothstep(-.60,.60,nq.y); 
+        sc2=mix(lo1,mi,clamp(.18+.62*gy+.75*(ml-.52),0.,1.))*mix(1.,(.62+.52*h3)*(.74+.34*gr),.35+.65*fine); sc2+=hi*pow(ml,3.4)*(.45+.85*gy)*(.55+.60*gr); sc2+=vec3(.55,.75,1.1)*pow(ml,9.)*.55*gm; sc2+=vec3(1.,.36,.06)*pow(al,2.6)*(.06+.85*gd); float gl=step(.984,h1)*gr*(.5+.5*sin(t*(3.+5.*h2)+h3*40.)); sc2+=hi*gl*1.7; sc2*=1.+.7*feel.z;
+        }
+        // the light it throws into the dark behind it
+        float halo=cnt(nq,4.8); col*=1.-.55*halo*k; col+=mix(vec3(.16,.24,.46),vec3(.95,.33,.05),gm)*(halo*.13+soft*.06)*k;
+        // what the wind takes: five sheets of loose grains, further and thinner, fed by the edge they came from, and the sand that climbs out of the dune
+        float ds1=0., ds2=0.; for(int j=0;j<4;j++){ float f=float(j), ph=fract(t*.34+f*.25), dr=(ph*ph*.35+ph*.75)*(1.+.9*gone2); vec2 q=nq-wd*dr+vec2(0.,.07*sin(nq.x*3.+f*2.1+t*1.3)*ph); float g2=ds.w*(.62-.12*ph); if(cnt(q,2.)>.12){ vec2 qq=q*g2+vec2(n2(q*13.+f*9.),n2(q*13.+40.+f*9.))*2.4; qq.x+=hh2(vec2(floor(qq.y)+600.,f+3.))*9.; vec2 c=floor(qq)+f*37., w=fract(qq)-.5; float a=hh2(c+100.),b=hh2(c+900.),d=hh2(c+1700.); float src=cn2(q,d,lod+1.); float on=step(.80-.30*gone2,a)*smoothstep(.3,.7,src)*(1.-ph)*smoothstep(0.,.08,ph); ds1+=(1.+1.6*gone2)*on*(1.-smoothstep(.10,.42,length(w-(vec2(b,d)-.5)*.62)/(.55+.75*a*a)))*(.25+1.3*b*b); }
+          float up=fract(t*.26+f*.25); vec2 r=nq+vec2(-.10*up+.05*sin(f*5.+t),-up*.62); r.x+=.05*sin(nq.y*9.+f*3.); if(abs(r.y+.72)<.16&&abs(r.x)<1.5){ vec2 rq=r*g2+vec2(n2(r*13.+f*9.+80.),n2(r*13.+140.+f*9.))*2.4; rq.x+=hh2(vec2(floor(rq.y)+900.,f+7.))*9.; vec2 c2=floor(rq)+f*53.+400., w2=fract(rq)-.5; float a2=hh2(c2+77.); ds2+=step(.86,a2)*smoothstep(.16,0.,abs(r.y+.72))*smoothstep(0.,.12,up)*(1.-up)*smoothstep(1.5,.2,abs(r.x))*(1.-smoothstep(.08,.34,length(w2-(vec2(hh2(c2+31.),hh2(c2+59.))-.5)*.6)))*(.3+hh2(c2+9.)); } }
+        vec3 dc=mix(mi,hi,.62)*1.2; col=mix(col,sc2,body*k); col+=dc*(ds1*mix(.45,1.,fine)*(1.-body*.8)+ds2*.55*(1.-body))*k; } } }
     /* tear line along the lower lid */
     float tm=-eL; float men=exp(-pow((tm-.016-.010*n2(vec2(l.x*6.,8.)))/.0065,2.)); float br=smoothstep(.40,.80,n2(vec2(l.x*3.3+3.,1.)))*(.12+.88*smoothstep(.35,.75,n2(vec2(l.x*17.,4.)))); vec2 kx=vec2(l.x+.50,0.); col+=gone*men*(vec3(.55,.68,.95)*(.05+.85*exp(-kx.x*kx.x*3.2))*br+vec3(1.,.6,.3)*lamp.w*1.0*br*exp(-pow((l.x-lamp.x)*1.5,2.)));
   }
@@ -214,6 +236,12 @@ void main(){
 // the curtain: black that opens from the middle on to the page behind it
 const F_OPEN = H + `in vec2 v; out vec4 o; uniform vec2 R; uniform float asp,k,line,t; void main(){ vec2 p=(v*2.-1.)*vec2(asp,1.); float l=length(p*vec2(.82,1.18)), m=length(vec2(asp,1.)); float n=n2(p*3.+9.)*.05+hh2(floor(gl_FragCoord.xy/1.6))*.10; float e=k*(m+.75)-.25; float a=smoothstep(e-.16,e+.16,l+n); vec3 c=vec3(0.);
   if(line>0.){ float y=abs(p.y); float ln=smoothstep(2.2/R.y,.6/R.y,y)*.55+exp(-y*30.)*.06; c=vec3(.62,.78,1.)*ln*line*(1.-abs(p.x)/asp*.7); } o=vec4(c*a,a); }`;
+
+// one number, put together from the sheet of digits; its weight lies between two of the drawn ones
+const F_CNT = H + `in vec2 v; out vec4 o; uniform sampler2D tD; uniform vec2 C,U; uniform vec4 d0,x0,d1,x1; float g(vec2 q,float c,float r){ vec2 u=q/U+.5; if(u.x<0.||u.y<0.||u.x>1.||u.y>1.) return 0.; return texture(tD,vec2((c+u.x)*C.x,(r+1.-u.y)*C.y)).r; }
+float w(vec2 q,float c,float l){ float a=floor(l); return mix(g(q,c,a),g(q,c,a+1.),l-a); }
+float n(vec2 q,vec4 d,vec4 x){ float r=0.; for(int i=0;i<3;i++) if(d[i]>-.5) r=max(r,w(q-vec2(x[i],0.),d[i],x.w)); return max(r,w((q-vec2(d.w,.345))*3.2,10.,min(3.,x.w))*.82); }
+void main(){ vec2 q=(v-.5)*vec2(3.4133,1.7067); o=vec4(n(q,d0,x0),n(q,d1,x1),0.,1.); }`;
 
 /* ---------------------------------------------------------------- the eye */
 export class Eye {
@@ -250,8 +278,16 @@ export class Eye {
     sheet('tS', 512, 512, true, () => { this.use('skin'); gl.drawArrays(gl.TRIANGLES, 0, 3); }, 4);
     sheet('tE', 1024, 1024, false, () => { this.use('env'); gl.drawArrays(gl.TRIANGLES, 0, 3); }); gl.flush(); yield 0.92;
     for (const k of ['fib', 'base', 'weave', 'vein', 'lash', 'skin', 'env']) { gl.deleteProgram(this.progs[k]); delete this.progs[k]; }
-    this.use('main'); ['tA', 'tB', 'tE', 'tV', 'tL', 'tS'].forEach((k, i) => { this._bind(i, this.tex[k]); gl.uniform1i(this.u(k), i); }); this.live = true; yield 1;
+    this.use('main'); ['tA', 'tB', 'tE', 'tV', 'tL', 'tS'].forEach((k, i) => { this._bind(i, this.tex[k]); gl.uniform1i(this.u(k), i); }); this.live = true; if (this.sheet) this.digits(this.sheet); yield 1;
   }
+  // digits in eight weights and a per cent sign, drawn by the page in the site's own letters (entrance.js) and sent here as pixels
+  digits(n) { this.sheet = n; if (!this.live) return; const gl = this.gl; gl.activeTexture(gl.TEXTURE6); const t = this._tex(n.w, n.h, false, false, false); this._bind(6, t); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, n.w, n.h, gl.RGBA, gl.UNSIGNED_BYTE, n.data);
+    this._prog('cnt', VQ, F_CNT); gl.activeTexture(gl.TEXTURE6); const c = this._tex(512, 256, true, false, false); this.cf = this._fbo([c]); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this.tex.tD = t; this.tex.tN = c; this.was = this.now = -1; this.use('main'); gl.uniform1i(this.u('tN'), 6); this.compose(0); }
+  // the number of this moment and the one before it, side by side in two channels: once per count, not per frame
+  compose(n) { if (n === this.now) return; const gl = this.gl, S = this.sheet; this.was = this.now < 0 ? n : this.now; this.now = n; gl.bindFramebuffer(gl.FRAMEBUFFER, this.cf); gl.viewport(0, 0, 512, 256); gl.disable(gl.BLEND); this.use('cnt'); this._bind(7, this.tex.tD); gl.uniform1i(this.u('tD'), 7); gl.uniform2f(this.u('C'), S.cw / S.w, S.ch / S.h); gl.uniform2f(this.u('U'), S.cw / S.cap, S.ch / S.cap);
+    [this.now, this.was].forEach((v, k) => { const d = [...String(v)].map(Number), lv = Math.min(S.lv - 1.001, v / 100 * (S.lv - 1)), l0 = Math.floor(lv), f = lv - l0, ad = d.map((x) => (S.adv[l0][x] * (1 - f) + S.adv[l0 + 1][x] * f) * 0.62 + (S.tab[l0] * (1 - f) + S.tab[l0 + 1] * f) * 0.38), all = ad.reduce((a, b) => a + b, 0); let x = -all / 2 - 0.07; const X = ad.map((a) => { const c = x + a / 2; x += a; return c; });
+      gl.uniform4f(this.u(`d${k}`), d[0], d[1] ?? -1, d[2] ?? -1, x + 0.17); gl.uniform4f(this.u(`x${k}`), X[0], X[1] ?? 0, X[2] ?? 0, lv); });
+    gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); this._bind(6, this.tex.tN); gl.generateMipmap(gl.TEXTURE_2D); this._bind(6, this.tex.tN); }
   size(cw, ch) { this.cw = cw; this.ch = ch; const w = Math.max(2, Math.round(cw * this.dpr * this.q)), h = Math.max(2, Math.round(ch * this.dpr * this.q)); if (w !== this.w || h !== this.h) { this.w = w; this.h = h; this.cv.width = w; this.cv.height = h; } }
   // half of what the frame shows, in iris radii: the iris is 112% of a phone's width, 95% of a wide screen's height
   get hh() { const a = this.w / this.h; return Math.max(1.05, 0.893 / a); }
@@ -259,11 +295,11 @@ export class Eye {
     const gl = this.gl, a = this.w / this.h; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); this.use('main'); const f = (k, v) => gl.uniform1f(this.u(k), v), hh = this.hh;
     gl.uniform2f(this.u('R'), this.w, this.h); f('asp', a); f('hh', hh); f('D', s.D); f('t', s.t); f('pup', s.pup); f('yU', s.yU); f('yL', s.yL); f('seam', s.seam || 0); f('line', s.line || 0); f('linp', s.linp ?? 2); f('expo', s.expo ?? 1); f('black', s.black || 0); f('inn', s.inn || 0); f('refl', s.refl ?? 9); f('shut', s.shut || 0); f('wide', s.wide || 0); f('dive', s.dive || 0); f('sw', s.sw || 0); f('rot', s.rot || 0);
     const cx = Math.cos(s.gx), sx = Math.sin(s.gx), cy = Math.cos(s.gy), sy = Math.sin(s.gy); gl.uniformMatrix3fv(this.u('G'), false, [cx, 0, -sx, -sx * sy, cy, -cx * sy, sx * cy, sy, cx * cy]);
-    gl.uniform4f(this.u('lamp'), s.lx, s.ly, s.ls ?? 0, s.lw); gl.uniform4fv(this.u('rp[0]'), s.rp || Eye.still); gl.uniform3f(this.u('feel'), s.load ?? 1, s.wx ?? 9, s.wa ?? 0); const k = s.moon || [-0.44, 0.40]; const kz = Math.sqrt(Math.max(0, 1 - k[0] * k[0] - k[1] * k[1])); gl.uniform3f(this.u('K'), k[0], k[1], kz); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.uniform4f(this.u('lamp'), s.lx, s.ly, s.ls ?? 0, s.lw); gl.uniform4fv(this.u('rp[0]'), s.rp || Eye.still); gl.uniform3f(this.u('feel'), s.load ?? 1, s.wx ?? 9, s.wa ?? 0); { const on = this.tex.tN && s.num != null, n = on ? Math.max(0, Math.min(100, Math.floor(s.num + 1e-6))) : 0; if (on && n !== this.now) { this.compose(n); this.nt = s.t; gl.viewport(0, 0, this.w, this.h); this.use('main'); } this.nz = on ? (this.nz ?? 0.40) + ((n > 99 ? 0.275 : n > 9 ? 0.375 : 0.43) - (this.nz ?? 0.40)) * 0.12 : 0; gl.uniform4f(this.u('ds'), this.nz || 1, on ? s.solid ?? 1 : 0, Math.min(1, (s.t - (this.nt ?? -9)) / 0.07), Math.round(this.nz * 1.325 / (2 * hh / this.h) / (this.w / this.cw > 1.4 ? 2.7 : 2.1))); } const k = s.moon || [-0.44, 0.40]; const kz = Math.sqrt(Math.max(0, 1 - k[0] * k[0] - k[1] * k[1])); gl.uniform3f(this.u('K'), k[0], k[1], kz); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
   curtain(k, line, t) { const gl = this.gl; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); this.use('open'); gl.uniform2f(this.u('R'), this.w, this.h); gl.uniform1f(this.u('asp'), this.w / this.h); gl.uniform1f(this.u('k'), k); gl.uniform1f(this.u('line'), line); gl.uniform1f(this.u('t'), t); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   // after the dive the eye is never seen again: give its memory back before the desert needs it
-  empty() { const gl = this.gl; for (const k in this.tex) gl.deleteTexture(this.tex[k]); this.tex = {}; this.live = false; }
+  empty() { const gl = this.gl; if (this.cf) { gl.deleteFramebuffer(this.cf); this.cf = null; } for (const k in this.tex) gl.deleteTexture(this.tex[k]); this.tex = {}; this.live = false; }
   free() { try { this.empty(); const x = this.gl.getExtension('WEBGL_lose_context'); x && x.loseContext(); this.cv.width = this.cv.height = 1; } catch (e) { /* gone already */ } }
 }
 
@@ -302,7 +338,8 @@ export class Show {
     if (this.ph === 'black') { if (q >= 0.12 && (this.ready || abs > this.cap)) { this.phase('out'); q = 0; this.post({ k: 'enter' }); } else { const l = sm(rm(q, 0.22, 0.6)); e.curtain(0, l, t); this.ln = l; return true; } }
     if (this.ph === 'out') { const d = this.go || this.fast ? 0.62 : 0.80, k = rm(q, 0, d); e.curtain(k * k * (1.9 - 0.9 * k), (this.ln || 0) * (1 - rm(k, 0, 0.3)), t); return k < 1; }
     /* what it feels: rings on the water, the count, a finger that stays, a finger that startles */
-    for (let i = 0; i < 16; i += 4) if (this.rp[i + 3]) { this.rp[i + 2] += dt; if (this.rp[i + 2] > 2.4) this.rp[i + 3] = 0; } this.wt += dt; const ld = Math.min(1, this.load.to(this.want, dt) + (this.want >= 1 ? 0.004 : 0)); if (t - P.at > 0.12) this.sp = (this.sp || 0) * Math.exp(-dt * 9);
+    for (let i = 0; i < 16; i += 4) if (this.rp[i + 3]) { this.rp[i + 2] += dt; if (this.rp[i + 2] > 2.4) this.rp[i + 3] = 0; } this.wt += dt; { const w = this.want * 100, c = this.cnt || 0; // the count never stands still for long: it runs to what is really there, then creeps, and waits short of the next chapter
+      this.cnt = this.want >= 1 ? Math.min(100, c + dt * Math.max(60, (100 - c) * 7)) : Math.min(99, c + dt * (c < w ? 4 + (w - c) * 2.6 : c < w + 5 ? 1.1 : 0)); } const ld = this.cnt / 100; if (t - P.at > 0.12) this.sp = (this.sp || 0) * Math.exp(-dt * 9);
     const hold = this.hold.to(P.down && t - this.downAt > 0.20 && this.ph !== 'open' ? 1 : 0, dt, P.down ? 3.6 : 7), al = this.al.to(cl(((this.sp || 0) - 2.2) / 5), dt, (this.sp || 0) > 2.2 ? 26 : 5);
     /* where it looks */
     const live = P.on && t - P.at < 1.6 || P.down; let tx = 0, ty = 0; if (live) { tx = P.x; ty = P.y; } else if (this.ph === 'look' && t - this.glance < 0.62) { tx = 0.05; ty = -0.95; } else if (this.ph === 'look') { let i = 0; const w = q > 3.9 ? 1.5 + ((q - 1.5) % 2.4) : q; while (i < LOOK.length - 1 && w >= LOOK[i + 1][0]) i++; tx = LOOK[i][1]; ty = LOOK[i][2]; } else if (this.ph === 'open') { tx = LOOK[0][1]; ty = LOOK[0][2]; }
@@ -311,10 +348,10 @@ export class Show {
     /* the lamp in the visitor's hand */
     const lx = this.px.to(live ? P.x * hh * a : 0.5, dt, live ? 60 : 6), ly = this.py.to(live ? P.y * hh : -0.4, dt, live ? 60 : 6), lw = this.lw.to(live ? 1 : 0.16, dt), ls = this.ls.to(live ? 1 : 0, dt);
     /* the pupil: small in the light, wide when it finds you */
-    if (this.blink >= 0 && t - this.blink > 0.12) this.surge = Math.max(this.surge, 0.16); this.surge *= Math.exp(-dt * 1.6); const near = Math.hypot(lx - gx * 1.7, ly - gy * 1.7); let pt = live ? 0.22 + 0.22 * sm(rm(near, 0.1, 1.5)) : this.ph === 'open' ? (this.O > 0.5 ? 0.33 : 0.56) : q > 1.42 ? 0.47 : 0.36; pt += this.surge + 0.006 * Math.sin(t * 2.3) + 0.004 * Math.sin(t * 5.1); pt += 0.20 * hold - 0.10 * al + (this.wt < 0.5 ? 0.035 * this.wk : 0); const glare = this.sq.to(live && near < 0.75 ? (1 - near / 0.75) * (1 - hold) : 0, dt); let pu = this.pu.to(pt, dt, pt < this.pu.x ? 13 : 7);
+    if (this.blink >= 0 && t - this.blink > 0.12) this.surge = Math.max(this.surge, 0.16); this.surge *= Math.exp(-dt * 1.6); const near = Math.hypot(lx - gx * 1.7, ly - gy * 1.7); let pt = live ? 0.22 + 0.22 * sm(rm(near, 0.1, 1.5)) : this.ph === 'open' ? (this.O > 0.5 ? 0.33 : 0.56) : q > 1.42 ? 0.47 : 0.36; pt += this.surge + 0.006 * Math.sin(t * 2.3) + 0.004 * Math.sin(t * 5.1); pt += 0.20 * hold - 0.10 * al + (this.wt < 0.5 ? 0.035 * this.wk : 0); if (this.e.tex.tN) pt = Math.max(pt + 0.03, 0.455); const glare = this.sq.to(live && near < 0.75 ? (1 - near / 0.75) * (1 - hold) : 0, dt); let pu = this.pu.to(pt, dt, pt < this.pu.x ? 13 : 7);
     /* blink */
     let b = 0; if (this.blink >= 0) { const w = t - this.blink; b = w < 0.12 ? sm(w / 0.12) : 1 - sm(rm(w, 0.14, 0.32)); if (w > 0.32) this.blink = -1; }
-    const s = this.pose({ O: this.O, b, gx, gy, lx, ly, lw, ls, pu, dv, hold, al, glare, D: (7.15 - 0.35 * sm(rm(t, 0.3, 3.5))) * (1 - 0.30 * sm(cl(hold))) }); s.rp = this.rp; s.load = ld; s.wx = -0.1 + this.wt * 2.1; s.wa = this.wk * Math.exp(-this.wt * 2.4) * rm(this.wt, 0, 0.06); this.D = this.ph === 'dive' ? this.D : s.D; if (hold > 0.05) this.lb = t; if (this.blink < 0 && this.ph === 'look' && live && t - (this.lb || t) > 3.2) { this.blink = t; this.lb = t; } if (!this.lb) this.lb = t; e.draw(s); return true;
+    const s = this.pose({ O: this.O, b, gx, gy, lx, ly, lw, ls, pu, dv, hold, al, glare, D: (7.15 - 0.35 * sm(rm(t, 0.3, 3.5))) * (1 - 0.30 * sm(cl(hold))) }); s.rp = this.rp; s.load = ld; s.num = this.cnt; this.as = this.O > 0.5 ? Math.min(1, (this.as || 0) + dt / (this.fast ? 0.5 : 1.0)) : 0; s.solid = sm(this.as) * (1 - sm(rm(dv, 0.0, 0.38))); s.wx = -0.1 + this.wt * 2.1; s.wa = this.wk * Math.exp(-this.wt * 2.4) * rm(this.wt, 0, 0.06); this.D = this.ph === 'dive' ? this.D : s.D; if (hold > 0.05) this.lb = t; if (this.blink < 0 && this.ph === 'look' && live && t - (this.lb || t) > 3.2) { this.blink = t; this.lb = t; } if (!this.lb) this.lb = t; e.draw(s); return true;
   }
   // every number the shader needs, from a handful of human ones; the stills are made with this too
   pose({ O = 1, b = 0, gx = 0, gy = 0, lx = 0.5, ly = -0.4, lw = 0.16, ls = 0, pu = 0.38, dv = 0, D = 7, hold = 0, al = 0, glare = 0, t = this.t }) {
@@ -327,10 +364,10 @@ export class Show {
 
 /* ---------------------------------------------------------------- inside a worker: nothing the page does while it loads can make the eye stutter */
 if (typeof window === 'undefined' && typeof self !== 'undefined' && typeof self.postMessage === 'function') {
-  let eye = null, show = null; const wait = []; const raf = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16);
+  let eye = null, show = null, early = null; const wait = []; const raf = self.requestAnimationFrame ? (f) => self.requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16);
   self.onmessage = async ({ data: m }) => { try {
-    if (m.k === 'start') { eye = new Eye(m.cv, m); eye.size(m.w, m.h); for (const p of eye.load()) { self.postMessage({ k: 'p', p }); await new Promise((r) => setTimeout(r)); } }
+    if (m.k === 'start') { eye = new Eye(m.cv, m); if (early) eye.digits(early); eye.size(m.w, m.h); for (const p of eye.load()) { self.postMessage({ k: 'p', p }); await new Promise((r) => setTimeout(r)); } }
     else if (m.k === 'play') { show = new Show(eye, { ...m, post: (x) => self.postMessage(x) }); wait.splice(0).forEach((x) => show.input(x)); let last = performance.now(), first = true; const tick = (now) => { try { const ms = now - last; last = now; const on = show.step(cl(ms / 1000, 0.001, 0.05), ms); if (first) { first = false; self.postMessage({ k: 'first' }); } if (on) raf(tick); else { eye.free(); self.postMessage({ k: 'end' }); } } catch (e) { self.postMessage({ k: 'err', m: String(e) }); } }; raf(tick); }
-    else if (m.k === 'size') eye && eye.size(m.w, m.h); else if (show) show.input(m); else wait.push(m);
+    else if (m.k === 'size') eye && eye.size(m.w, m.h); else if (m.k === 'num') { if (eye) eye.digits(m); else early = m; self.postMessage({ k: 'num' }); } else if (show) show.input(m); else wait.push(m);
   } catch (e) { self.postMessage({ k: 'err', m: String(e) }); } };
 }

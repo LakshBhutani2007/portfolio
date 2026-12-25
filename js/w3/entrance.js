@@ -20,13 +20,25 @@ function bail(e) { if (over) return; if (e) console.warn('entrance:', e); enter(
 let hard = setTimeout(() => { if (!entered) bail('timeout'); }, Math.max(0, LOAD - (performance.now() - T0))); off.push(() => clearTimeout(hard));
 
 function heard(m) { // from the eye
-  if (over) return; if (m.k === 'p') bump(0.25 + 0.75 * m.p); else if (m.k === 'dive') { window.__w3hold = false; if (num) num.className = ''; } else if (m.k === 'enter') { opened = true; enter(); } else if (m.k === 'end') end(); else if (m.k === 'err') bail(m.m);
-  else if (m.k === 'first') { clearTimeout(hard); hard = setTimeout(() => { if (!entered) bail('timeout'); }, HARD); cv.style.opacity = '1'; if (bar) bar.style.opacity = '0'; count(); }
+  if (over) return; if (m.k === 'p') bump(0.25 + 0.75 * m.p); else if (m.k === 'dive') { window.__w3hold = false; if (num) num.className = ''; } else if (m.k === 'num') { inside = true; if (num) { num.remove(); num = null; } } else if (m.k === 'enter') { opened = true; enter(); } else if (m.k === 'end') end(); else if (m.k === 'err') bail(m.m);
+  else if (m.k === 'first') { clearTimeout(hard); hard = setTimeout(() => { if (!entered) bail('timeout'); }, HARD); cv.style.opacity = '1'; if (bar) bar.style.opacity = '0'; setTimeout(count, 2600); }
   if (m.k === 'p' && m.p >= 1) setTimeout(play, fast ? 40 : 110); // the line reaches the other side
 }
 // how much of the page stands, small and quiet under the eye
+// the count stands in the pupil (eye3d.js). Its digits are drawn here, where the site's own font is, and handed over as pixels; without them the small line under the eye does the counting
+let inside = false, sheet = null; // sheet: kept, because the eye may be built after it, or built again on this thread when the worker cannot draw
+const give = () => { if (!sheet) return; if (w) w.postMessage(sheet); else if (eye) { eye.digits(sheet); inside = true; } }; // whoever comes second, the digits or the eye, brings them together
+async function digits() {
+  try {
+    const face = new FontFace('Mona Count', `url(${new URL('../../fonts/mona-sans-latin-standard-normal.woff2', import.meta.url).href})`, { weight: '200 900', stretch: '118%' });
+    await Promise.race([face.load(), new Promise((r, x) => setTimeout(x, 2500))]); document.fonts.add(face); if (over) return;
+    const lv = 8, cw = 168, ch = 176, cap = 128, c = document.createElement('canvas'); c.width = cw * 11; c.height = ch * lv; const g = c.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#fff'; g.textAlign = 'center'; const adv = [], tab = [];
+    for (let l = 0; l < lv; l++) { const wt = Math.round(210 + (680 - 210) * l / (lv - 1)), F = (px) => `${wt} ${px}px "Mona Count"`; g.font = F(176); const px = 176 * cap / (g.measureText('0').actualBoundingBoxAscent || 128); g.font = F(px); const a = [...'0123456789'].map((d) => g.measureText(d).width / cap); adv.push(a); tab.push(Math.max(...a)); [...'0123456789%'].forEach((d, i) => g.fillText(d, (i + 0.5) * cw, (l + 0.5) * ch + cap / 2)); }
+    const msg = { k: 'num', w: c.width, h: c.height, cw, ch, cap, lv, adv, tab, data: new Uint8Array(g.getImageData(0, 0, c.width, c.height).data.buffer) }; sheet = msg; give();
+  } catch (e) { /* the line under the eye counts instead */ }
+}
 let num = null, shown = 0, seen = 0; const B = () => window.__w3built || { p: 0 };
-function count() { if (num || over) return; num = document.createElement('b'); num.textContent = '0%'; box.appendChild(num); requestAnimationFrame(() => { if (num) num.className = 'on'; });
+function count() { if (num || over || inside) return; num = document.createElement('b'); num.textContent = '0%'; box.appendChild(num); requestAnimationFrame(() => { if (num) num.className = 'on'; });
   const t = setInterval(() => { const b = B(); shown = Math.min(100, Math.max(shown, shown + (b.p * 100 - shown) * 0.22 + (b.p * 100 > shown ? 0.6 : 0))); if (shown > b.p * 100) shown = Math.max(seen, b.p * 100); seen = shown; if (num) num.textContent = `${Math.round(shown)}%`; }, 60); off.push(() => clearInterval(t)); }
 let lp = -1; const mayGo = () => { const b = B(); return !!b.may && (b.full || (performance.now() - T0) / 1000 > EARLY); };
 const built = () => { const b = B(); if (b.p !== lp) { lp = b.p; send({ k: 'load', p: b.p }); } if (mayGo()) { send({ k: 'may' }); } if (b.full) send({ k: 'full' }); };
@@ -50,14 +62,14 @@ function hands() {
 
 let mod = null;
 const canvas = () => { if (cv) cv.remove(); cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;opacity:0;display:block'; box.appendChild(cv); return cv; };
-async function here(o) { window.__w3eyeHere = true; mod = await import('./eye3d.js'); if (over) return; w = null; eye = new mod.Eye(canvas(), o); eye.size(o.w, o.h); for (const p of eye.load()) { heard({ k: 'p', p }); await new Promise((r) => setTimeout(r)); if (over) return; } }
+async function here(o) { window.__w3eyeHere = true; mod = await import('./eye3d.js'); if (over) return; w = null; eye = new mod.Eye(canvas(), o); give(); eye.size(o.w, o.h); for (const p of eye.load()) { heard({ k: 'p', p }); await new Promise((r) => setTimeout(r)); if (over) return; } }
 async function start() {
   const touch = matchMedia('(pointer: coarse)').matches, o = { dpr: Math.min(devicePixelRatio || 1, touch ? 2 : 1.6), small: Math.min(screen.width, screen.height) < 600, w: box.clientWidth || innerWidth, h: box.clientHeight || innerHeight }; bump(0.25);
   if (!HTMLCanvasElement.prototype.transferControlToOffscreen || typeof Worker === 'undefined') return here(o);
   let alive = false; const back = (why) => { if (alive || over) return; alive = true; try { w && w.terminate(); } catch (e) { /* never started */ } w = null; here(o).catch(bail); }; // no worker allowed here: same eye, on the page's own thread
-  try { w = new Worker(new URL('./eye3d.js', import.meta.url), { type: 'module' }); w.onerror = back; w.onmessage = ({ data }) => { if (data.k === 'err' && !alive) return back(data.m); alive = true; heard(data); }; const c = canvas().transferControlToOffscreen(); w.postMessage({ k: 'start', cv: c, ...o }, [c]); setTimeout(back, 4000); } catch (e) { back(e); }
+  try { w = new Worker(new URL('./eye3d.js', import.meta.url), { type: 'module' }); w.onerror = back; w.onmessage = ({ data }) => { if (data.k === 'err' && !alive) return back(data.m); alive = true; heard(data); }; const c = canvas().transferControlToOffscreen(); w.postMessage({ k: 'start', cv: c, ...o }, [c]); give(); setTimeout(back, 4000); } catch (e) { back(e); }
 }
 if (box && html.classList.contains('ent')) {
-  window.__w3hold = true; html.classList.add('ent-wait'); off.push(() => html.classList.remove('ent-wait')); addEventListener('w3:built', built); off.push(() => removeEventListener('w3:built', built)); hands(); on(box, 'wheel', (e) => { if (html.classList.contains('ent-wait')) { e.preventDefault(); e.stopPropagation(); } }, { passive: false }); readyT = setInterval(() => { if (html.classList.contains('w3-live')) { clearInterval(readyT); send({ k: 'ready' }); } }, 50); { const early = setTimeout(built, Math.max(0, EARLY * 1000 + 60 - (performance.now() - T0))); off.push(() => clearTimeout(early)); } off.push(() => clearInterval(readyT));
+  window.__w3hold = true; html.classList.add('ent-wait'); setTimeout(digits); off.push(() => html.classList.remove('ent-wait')); addEventListener('w3:built', built); off.push(() => removeEventListener('w3:built', built)); hands(); on(box, 'wheel', (e) => { if (html.classList.contains('ent-wait')) { e.preventDefault(); e.stopPropagation(); } }, { passive: false }); readyT = setInterval(() => { if (html.classList.contains('w3-live')) { clearInterval(readyT); send({ k: 'ready' }); } }, 50); { const early = setTimeout(built, Math.max(0, EARLY * 1000 + 60 - (performance.now() - T0))); off.push(() => clearTimeout(early)); } off.push(() => clearInterval(readyT));
   start().catch(bail);
 } else window.__w3entered = true;
