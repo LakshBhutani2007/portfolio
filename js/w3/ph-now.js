@@ -65,7 +65,7 @@ export default {
     };
     const build = track([[-1, 0.12], [-0.5, 0.58], [-0.1, 1], [2, 1]]); let tap = 99, tx = 0, tz = 0; const ray = new THREE.Raycaster(), nd = new THREE.Vector2();
     return {
-      scene, camera, bloom: 0.1, exposure: EXPOSURE, cutIn: [0.55, 0.52], cutOut: [0.52, 0.66], glowIn: { p: TRIO[0].slice(0, 3), r: TRIO[0][3], c: [1.0, 0.82, 0.58] }, resize(w, h, a) { camera.aspect = a; camera.updateProjectionMatrix(); mk(); },
+      scene, camera, bloom: 0.1, exposure: EXPOSURE, cutIn: [0.55, 0.52], cutOut: [0.52, 0.66], glowIn: { p: TRIO[0].slice(0, 3), r: TRIO[0][3], c: [1.0, 0.82, 0.58] }, glowOut: { p: TRIO[0].slice(0, 3), r: TRIO[0][3], c: [1.0, 0.86, 0.66] }, resize(w, h, a) { camera.aspect = a; camera.updateProjectionMatrix(); mk(); },
       pre(r) { panel.step(r); panel.mirror(true, 0.28); ground.visible = halo.visible = false; leaves.geometry.instanceCount = Math.floor(nL * 0.4); floor.render(r, scene, camera); leaves.geometry.instanceCount = nL; ground.visible = halo.visible = true; panel.mirror(false); },
       tap(x, y) { nd.set(x, y); ray.setFromCamera(nd, camera); const d = ray.ray.direction, o = ray.ray.origin; const k = Math.min(16, d.y < -0.02 ? -o.y / d.y : 9); tx = o.x + d.x * k; tz = o.z + d.z * k; tap = 0; return panel.tap(x, y, camera); },
       update(f) {

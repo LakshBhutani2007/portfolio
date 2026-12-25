@@ -1,6 +1,6 @@
 // The world on the page: which scene belongs to which chapter, where the camera is on its rail,
 // what the finger is doing, what is loaded and thrown away, and when the grain engine may sleep.
-import { World, remap, smooth, damp, clamp } from './core.js';
+import { World, remap, smooth, damp, clamp, lerp } from './core.js';
 import { bindBeats, tickBeats } from './beats.js';
 
 const MAP = { hero: 'dunes', intro: 'ph-intro', mocklytics: 'rods', 'column-seven': 'colonnade', tier: 'planes', absolute: 'blocks', hisaab: 'stairs', receipts: 'numerals', field: 'ph-field', now: 'ph-now', beyond: 'pond', 'off-duty': 'ph-off', portrait: 'ph-hello', contact: 'dawn' };
@@ -107,6 +107,7 @@ export function init(site) {
     if (!busy && !want.length && rested > 1500 && !mods) { mods = Object.values(MAP).reduce((c, id) => c.then(() => import(`./${id}.js`)).catch(() => 0), Promise.resolve()); } // code only: a jump then waits for pictures, not scripts
     if (cine) for (const x of secs) { const u = y > x.start + (x.pinDist || 0) - S.vh * (x === rcp ? 0.35 : 0.12) && x !== secs[secs.length - 1]; if (u !== !!x._un) { x._un = u; x.el.classList.toggle('unshade', u); } } // the shade under the words fades before its sheet scrolls off, or its edge shows
     if (rcp) { const o = st.kind === 'hold' ? st.sec === rcp : st.from === rcp; if (o !== rcOpen) { rcOpen = o; rcp.el.classList.toggle('rc-open', o); } }
+    { const d = window.__w3dive; if (d) { const x = clamp((now - d.t) / (d.d + 1500)); w.lens = lerp(0.46, 1, 1 - Math.pow(1 - x, 2.6)); if (x >= 1) { window.__w3dive = null; w.lens = 1; } } } // the desert is seen small and whole in the pupil, and is still coming closer after the eye has let us through
     tickBeats(st); shade(st);
     ov = damp(ov, S.overlay ? 1 : 0, 7, dt); if (ov > 0.995 && S.overlay) { sleep(false); grains.style.opacity = '1'; grains.style.visibility = gKey = ''; w.idle(ms); return; }
     w.zoom = r.z; const g = Math.max(r.g, ov); gOp = Math.abs(g - gOp) < 0.004 ? g : damp(gOp, g, 14, dt); { const o = gOp.toFixed(3); if (o + !site.engine !== gKey) { gKey = o + !site.engine; grains.style.opacity = o; grains.style.visibility = gOp < 0.004 || !site.engine ? 'hidden' : ''; } } idle = gOp < 0.01 ? idle + dt : 0; sleep(idle > 0.2);

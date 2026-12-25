@@ -239,7 +239,7 @@ export default {
       },
       update({ s, t: time, dt, ptr, h, reduced }) {
         clock += Math.min(dt || 0, 0.05); const life = reduced ? 0 : 1; s = clamp(s, -1.2, 2.05); const tall = isTall(camera.aspect), PIT = tall ? PITM : PITD, FOV = tall ? FOVM : FOVD, SIDE = tall ? SIDEM : SIDED;
-        this.cutIn[0] = camera.aspect > 1 ? 0.43 : 0.61; this.cutIn[1] = camera.aspect > 1 ? 0.86 : 0.71; const cx = X(s), cy = Y(s), cz = Z(s), free = 1 - smooth(remap(s, 1.0, 1.3)), fov = FOV(s); if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
+        this.cutIn[0] = camera.aspect > 1 ? 0.43 : 0.61; this.cutIn[1] = camera.aspect > 1 ? 0.86 : 0.71; const lift = smooth(remap(s, -1, -0.72)) * (1 - smooth(remap(s, -0.42, 0))), cx = X(s) - 1.8 * lift, cy = Y(s) + 2.1 * lift, cz = Z(s), free = 1 - smooth(remap(s, 1.0, 1.3)), fov = FOV(s); if (Math.abs(camera.fov - fov) > 1e-3) { camera.fov = fov; camera.updateProjectionMatrix(); }
         camera.position.set(cx + (ptr.sx * 0.45 * ptr.on + Math.sin(time * 0.31) * 0.06 * life) * free, cy + (ptr.sy * 0.25 * ptr.on + Math.sin(time * 0.47) * 0.035 * life) * free, cz);
         // keep the seventh column on its mark in the frame until we are under it
         const half = Math.atan(Math.tan((fov * rad1) / 2) * camera.aspect), aim = Math.atan2(-(C.x - cx), Math.max(3, -(C.z - cz))) * (1 - smooth(remap(s, 0.95, 1.35)));

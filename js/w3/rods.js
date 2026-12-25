@@ -125,7 +125,7 @@ export default {
     const lm = new THREE.WebGLRenderTarget(64, 80, { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false });
     const U = {
       tS: { value: tS }, tD: { value: tD }, tL: { value: lm.texture }, uS: { value: 0 }, uT: { value: 0 }, uPx: { value: 0.001 }, uFocus: { value: 8 }, uAp: { value: 0.04 }, uFwd: { value: new THREE.Vector3() }, uLit: { value: 0 },
-      uFit: { value: new THREE.Vector4(-4, 2, 4, 8) }, uLine: { value: new THREE.Vector2(0, 0) }, uSp: { value: 1 },
+      uFit: { value: new THREE.Vector4(-4, 2, 4, 8) }, uLine: { value: new THREE.Vector2(0, 0) }, uSp: { value: 1 }, uOrb: { value: 0 },
       uTap: { value: [0, 1, 2].map(() => new THREE.Vector4(0, 0, 0, 0)) },
     };
     const COMMON = `
@@ -147,10 +147,10 @@ export default {
     const prem = { transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor, side: THREE.DoubleSide };
     const mat = new THREE.ShaderMaterial({
       glslVersion: THREE.GLSL3, uniforms: U, ...prem,
-      vertexShader: `in float id; ${HEAD} uniform float uPx,uFocus,uAp; uniform vec3 uFwd;
+      vertexShader: `in float id; ${HEAD} uniform float uPx,uFocus,uAp,uOrb; uniform vec3 uFwd;
       out vec2 vP; out vec3 vW,vR,vU,vE,vG; out vec4 vM,vX; flat out vec4 vL; flat out float part;
       void main(){ int i=int(id+.5); vec4 a=texelFetch(tS,ivec2(i,0),0), b=texelFetch(tS,ivec2(i,1),0), d=texelFetch(tD,ivec2(i,0),0); part=position.z; vL=lamp(a.w,b.z,d.z,b.x,d.w);
-        float r=.052*b.y, rc=.105*b.y, len=.10*b.y; float y=part<.5? mix(-.03,a.z-len*.4,position.y) : a.z;
+        float r=.052*b.y, rc=.105*b.y, len=.10*b.y*(b.z>.9? 1.-smoothstep(.25,.8,uOrb) : 1.); float y=part<.5? mix(-.03,a.z-len*.4,position.y) : a.z;
         vec3 P=bend(a,d,y), T=normalize(bend(a,d,y+.05)-bend(a,d,y-.05)); vec3 V=cameraPosition-P; float D=length(V); V/=D; float z=max(.05,dot(-V*D,uFwd));
         float blur=max(uAp*abs(z/uFocus-1.),uPx*z*.75); vec3 R=normalize(cross(T,V)+vec3(1e-5,0.,0.));
         vX=vec4(a.z-y,y,b.x,D); vR=R; vW=P; float l2=0.;
@@ -236,7 +236,8 @@ export default {
     const D2R = Math.PI / 180; let H = 664;
     const BUGS = new Set(); { const want3 = [[-1.5, 1.5], [2.6, 3.2], [-4, -2.5]]; for (const [x, z] of want3) { let b = 1, bd = 1e9; for (let i = 1; i < N; i++) { const d = (FX[i] - x) ** 2 + (FZ[i] - z) ** 2 - FH[i] * 0.4; if (d < bd && !BUGS.has(i)) { bd = d; b = i; } } BUGS.add(b); } }
     return {
-      scene, camera, bloom: 0.16, exposure: 1.2, cutIn: [0.55, 0.67], cutOut: [0.61, 0.71], glowOut: { p: [OX, 7.2, OZ], r: 0.17, c: [1.0, 0.72, 0.42] },
+      scene, camera, bloom: 0.16, exposure: 1.2, cutIn: [0.55, 0.67], cutOut: [0.61, 0.71], glowOut: { p: [OX, 7.2, OZ], r: 0.17, c: [1.0, 0.72, 0.42] }, onzoom(q, h) { U.uPx.value /= q; U.uOrb.value = h; U.uAp.value *= 1 - 0.75 * h; }, // seen through a longer lens a hair of glass is still a hair; close up, the lamp rounds into a ball
+     
       resize(w, h) { H = h; },
       pre(r) {
         r.setRenderTarget(lm); const ca = r.autoClear; r.autoClear = true; r.render(ls, lc); r.autoClear = ca;
@@ -268,6 +269,7 @@ export default {
           const a = i * 2; vel[a] += ((fx - dyn[j]) * 70 - vel[a] * 4.2) * h; vel[a + 1] += ((fz - dyn[j + 1]) * 70 - vel[a + 1] * 4.2) * h; dyn[j] += vel[a] * h; dyn[j + 1] += vel[a + 1] * h; gs[i] += (gl - gs[i]) * (1 - Math.exp(-(gl > gs[i] ? 22 : 3.2) * h)); ts[i] += (tp - ts[i]) * (1 - Math.exp(-(tp > ts[i] ? 30 : 6) * h)); dyn[j + 2] = gs[i] + want[i] - (bug && BUGS.has(i) ? 3 : 0); dyn[j + 3] = ts[i] + hot[i];
           const ex = x - cx, ez = z - cz; key[i] = Math.floor((4000 - (ex * ex + ez * ez)) * 256) * 1024 + i; // far first
         }
+        { const o2 = dyn[0] * dyn[0] + dyn[1] * dyn[1], p = this.glowOut.p; p[0] = px[0] + dyn[0]; p[1] = ph[0] - 0.55 * o2 / ph[0]; p[2] = pz[0] + dyn[1]; } U.uOrb.value = 0; // where the first lamp really stands, wind and finger included
         tD.needsUpdate = true; key.sort(); for (let i = 0; i < N; i++) { const v = key[i]; ids[i] = v - Math.floor(v / 1024) * 1024; } idA.needsUpdate = true;
       },
     };

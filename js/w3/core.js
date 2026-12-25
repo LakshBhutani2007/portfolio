@@ -56,8 +56,8 @@ const GRADES = [{ canvas: 1.5, start: 1.12, min: 0.8 }, { canvas: 1.8, start: 1.
 const CUTS = {
   'dunes>ph-intro': { veil: [0.20, 0.135, 0.085], flow: [2.4, 0.15], size: [1.0, 4.2], lean: 0.30, sand: 1, glow: 1.5 },
   'planes>blocks': { veil: [0.20, 0.27, 0.30], flow: [0.05, 0.3], size: [2.1, 2.1], lean: 0, sand: 0, glow: 1.1 },
-  'rods>colonnade': { light: 0.115 }, 'stairs>numerals': { light: 0.085 }, 'numerals>ph-field': { light: 0.05 }, 'ph-field>ph-now': { light: 0.10 },
-  'blocks>stairs': { light: 0.10, tint: [1.0, 0.66, 0.28] }, 'ph-now>pond': { light: 0.03, tint: [1.0, 0.86, 0.66] }, 'pond>ph-off': { light: 0.03, tint: [1.0, 0.78, 0.46] },
+  'rods>colonnade': { light: 0.115, match: 0.225 }, 'stairs>numerals': { light: 0.085, match: 0.20 }, 'numerals>ph-field': { light: 0.05 }, 'ph-field>ph-now': { light: 0.10, match: 0.13 },
+  'blocks>stairs': { light: 0.10, tint: [1.0, 0.66, 0.28], match: 0.12 }, 'ph-now>pond': { light: 0.03, match: 0.11 }, 'pond>ph-off': { light: 0.03, match: 0.13 },
   'ph-hello>dawn': { veil: [0.17, 0.115, 0.085], flow: [2.0, 0.1], size: [1.0, 3.6], lean: 0.34, sand: 1, glow: 1.2 },
 };
 const LIFE = { dunes: [0.05, 0.3], dawn: [0.05, 0.3], rods: [0.022, 0.12], colonnade: [0.03, 0.2], blocks: [0.035, 0.18], stairs: [0.02, 0.05], numerals: [0.16, 1.0], pond: [0.012, 0.05], 'ph-intro': [0.03, 0.12], 'ph-field': [0.022, 0.1], 'ph-now': [0.022, 0.1], 'ph-off': [0.022, 0.1] };
@@ -85,7 +85,8 @@ export class World {
     this.fixed = fixed ?? (!!maxDpr || !!bot); // screenshots and the lab: full quality, no adaptation
     const B = this.budget = { ...(this.phone ? BUDGET.phone : this.pad ? BUDGET.pad : BUDGET.desk) }; this.grade = 2; if (this.touch && !this.fixed && /Android/i.test(navigator.userAgent)) { let n = ''; try { const g = r.getContext(), x = g.getExtension('WEBGL_debug_renderer_info'); n = String(g.getParameter(x ? x.UNMASKED_RENDERER_WEBGL : g.RENDERER)); } catch (e) { /* hidden by the browser */ } this.grade = grade(n, navigator.deviceMemory || 4, navigator.hardwareConcurrency || 8); const G = GRADES[this.grade]; for (const k in G) B[k] = Math.min(B[k], G[k]); }
     if (maxDpr) B.canvas = B.start = maxDpr;
-    this.w = 1; this.h = 1; this.q = 1; this.qr = 1; this.al = 1; this.start = 1; this.frame = 0; this.every = 1; this.phase = 0; this.jump = true; this.warming = false;
+    this.w = 1; this.h = 1; this.q = 1; this.qr = 1; this.al = 1; this.start = 1; this.frame = 0; this.every = 1; this.phase = 0; this.jump = true; this.warming = false; this.mg = 1; this.lens = 1; // under 1: a wider lens, while the eye opens on to the place (page.js)
+   
     this.insts = new Map(); this.defs = new Map(); this.creating = new Map(); this.jobs = []; this.selfPump = true;
     this.ptr = { x: 0, y: 0, sx: 0, sy: 0, on: 0, down: false, vx: 0, vy: 0, has: false, touch: false };
     this.ghost = { on: 0, x: 0, y: 0 }; this.tilt = { x: 0, y: 0 }; this.L = { x: 0, xv: 0, r: 0, rv: 0, tx: 0, ty: 0, rest: 0 };
@@ -116,6 +117,11 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
     vec3 g=mix(texture(bA,.5+(v-.5)*.8).rgb*ea,texture(bB,.5+(v-.5)*.8).rgb*eb,smoothstep(.2,.75,kk)); g=g/(1.+dot(g,vec3(.33))*1.6); vec3 cl=vc.rgb*(.10+1.15*lit*lit)+g*vc.w*(.22+.95*lit);
     if(vs.z>.5){ float bn=n2(y*vec2(1.6,2.6)+vec2(k*7.,t*.1))*16.; float st=n2(vec2(y.x*3.+k*34.+t*1.7,y.y*95.+bn)), s2=n2(vec2(y.x*9.+k*60.+t*3.,y.y*330.+bn*3.)); cl*=.80+.40*st; cl+=vec3(1.,.80,.56)*smoothstep(.80,1.,s2)*(.10+.5*dot(g,vec3(.4))); }
     c=mix(mix(a,b,sw),cl,D); }
+  else if(md>1.2&&md<1.5){
+    // one light, seen by two cameras that hold it in the same place at the same size: only what is around it changes, from the light outwards
+    vec2 y=(v-fo)*vec2(R.x/R.y,1.); float d=length(y), m=smoothstep(0.,1.,(k*1.9-.70-d*.34)/.34); vec3 a=vec3(0),b=vec3(0); if(m<.999) a=one(A,bA,ea,sa,SA,v)*(1.-.72*hd); if(m>.001) b=one(B,bB,eb,sb,SB,v);
+    c=mix(a,b,m); float r=lk.x, sp=.86+.28*n2(y/max(d,1e-3)*2.6+t*.10), rim=smoothstep(r*1.05,r*.90,d), sf=.90+.14*n2(y/r*2.2+3.)+.08*n2(y/r*5.5+9.);
+    vec3 L=lc*(lk.y*rim*(1.15+.35*(1.-d*d/(r*r)))*sf*1.35+lk.z*((.52*exp(-pow(max(0.,d-r*.8*lk.w),2.)/(1.1*r*r))+.17*exp(-max(0.,d-r*lk.w)*4.2)+.03*exp(-d*1.6))*sp)); c=1.-(1.-min(c,1.))*exp(-L*1.2); }
   else if(md>1.5){
     // the same light, twice: both pictures are laid so that it stands in one spot (fo), and while it fills the lens the place around it changes
     vec2 y=(v-fo)*vec2(R.x/R.y,1.); float d=length(y), m=smoothstep(0.,1.,(k*1.55-.36-d*.40)/.36); vec3 a=vec3(0),b=vec3(0); if(m<.999) { vec2 w=LA+(v-fo)*(1.-.22*k); a=one(A,bA,ea,sa,SA,fold(w))*off(w)*(1.-.72*hd); } if(m>.001){ vec2 w=LB+(v-fo)*(1.+.20*(1.-k)*(1.-k)); b=one(B,bB,eb,sb,SB,fold(w))*off(w); }
@@ -241,7 +247,7 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
     const w = Math.min(slot.main.width, Math.max(2, Math.round(this.w * q))), h = Math.min(slot.main.height, Math.max(2, Math.round(this.h * q))), c = inst.camera;
     this._fit(inst, w, h); if (inst.kick) { c.updateProjectionMatrix(); inst.kick = false; }
     this.jump = inst.at !== this.frame - 1 || Math.abs(s - inst.s) > 0.03; inst.at = this.frame; inst.s = s;
-    inst.update(this._f(s, dt, v, w, h)); this._live(inst); c.updateMatrixWorld(); if (hid) return; // its camera and its light are up to date, its picture is not seen
+    inst.update(this._f(s, dt, v, w, h)); this._live(inst); c.updateMatrixWorld(); if (this.mz) this._match(inst, slot); if (this.lens !== 1) { const P = c.projectionMatrix.elements; P[0] *= this.lens; P[5] *= this.lens; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); inst.kick = true; } if (hid) return; // its camera and its light are up to date, its picture is not seen
     const two = this.touch || this.qr < this.start * 0.8 ? 2 : 1; this.every = hand === 2 ? 4 : hand === 1 ? Math.max(2, two) : two; this.phase = hand === 1 ? 1 : 0; this.hand = !!hand;
     if (inst.pre) inst.pre(this.r); // reflections and other offscreen work
     const m = slot.main; m.viewport.set(0, 0, w, h); this._ms = true; this.r.setRenderTarget(m); this.r.render(inst.scene, c); this._ms = false;
@@ -274,7 +280,7 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
   // a, b: { id, s } (b optional); k: 0 shows a, 1 shows b; alpha fades the whole canvas to black.
   // A chapter that is not ready holds the last picture; when it arrives it dissolves out of that picture.
   render({ a, b = null, k = 0, alpha = 1, v = 0 }, dt) {
-    if (this._want) this._size(); this.frame++; this._tick(dt, v); this.r.info.reset();
+    if (this._want) this._size(); this.frame++; this.mz = null; const mg = this.mg; this.mg = 0; this._tick(dt, v); this.r.info.reset();
     const I = (x) => (x && x.id ? this.insts.get(x.id) : null), iA = I(a), iB = I(b), lead = b && k >= 0.5 ? b : a, iL = I(lead), none = !lead || !lead.id; if ((lead && lead.id) !== this.lead) { this.lead = lead && lead.id; this.turned = true; this._enter(this.lead); }
     this._quality(dt, v, !!iL);
     const other = (s) => this.slots[s === this.slots[0] ? 1 : 0], slotOf = (id, not) => { for (const s of this.slots) if (s.id === id && s !== not) return s; return not ? other(not) : this.slots[0]; };
@@ -289,9 +295,11 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
       } else {
         this.ramp = 1; if (b && b.id && !iB) this.lag = k; else if (b && a && a.id && !iA) this.lag = k - 1; kk = b ? clamp(k - this.lag) : 0; this.lag = b ? this.lag - Math.sign(this.lag) * Math.min(Math.abs(this.lag), dt * 1.4) : 0;
         const two = kk > 0.0005 && kk < 0.9995 && iA && iB;
+        { const C = two && this.ramp === 1 && CUTS[`${a.id}>${b.id}`]; this.mz = C && C.match && !this.reduced && (C.tint || (iA.glowOut && iB.glowIn)) ? { k: kk, t: !!C.tint, R: Math.min(C.match, 0.42 * this.w / this.h), a: iA, b: iB, pair: `${a.id}>${b.id}`, was: this.mz0 && this.mz0.pair === `${a.id}>${b.id}` ? this.mz0 : null } : null; }
+        this.mg = this.mz ? Math.min(1, mg + dt / 0.7) : 1; // a chapter that came late has stood there unzoomed: the lens finds the light, it does not jump to it
         if (iA && kk < 0.9995) { A = slotOf(a.id, iB ? this.slots.find((s) => s.id === b.id) || null : null); this._scene(iA, A, a.s, dt, v, two ? 2 : 0, two && this._hid(0, iA, A, `${a.id}>${b.id}`, kk, iA)); }
         if (iB && kk > 0.0005) { B = slotOf(b.id, A); this._scene(iB, B, b.s, dt, v, two ? 1 : 0, two && this._hid(1, iB, B, `${a.id}>${b.id}`, kk, iA)); }
-        this.last = kk >= 0.5 ? B || this.last : A || this.last;
+        this.mz0 = this.mz; this.last = kk >= 0.5 ? B || this.last : A || this.last;
       }
     }
     this.hd = this.reduced ? hold * 0.8 : hold > this.hd ? damp(this.hd, hold, 6, dt) : damp(this.hd, hold, 9, dt); if (this.hd < 0.004) this.hd = 0;
@@ -306,8 +314,19 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
   // is one of the two pictures of a cut completely covered in this frame? Then its camera still moves, but it is not drawn. n: 0 the one we leave, 1 the one we enter
   _hid(n, inst, slot, pair, k, from) {
     if (slot.id !== inst.id || slot.i !== inst || this.ramp !== 1) return false; const P = from && from.portal; if (P && P.on) return n ? P.gate < 0.05 : this.past === pair;
-    const C = CUTS[pair]; if (C && C.veil) return n ? k < 0.13 : k > 0.87; if (this.pair !== pair) return false; if (n) return k < 0.22;
+    const C = CUTS[pair]; if (C && C.veil) return n ? k < 0.13 : k > 0.87; if (this.mz && this.mz.was) return n ? k < 0.36 : k > 0.66; if (this.pair !== pair) return false; if (n) return k < 0.22;
     const f = this.mOut.uniforms.fo.value; return k * 1.55 - 0.74 > 0.4 * (Math.hypot(Math.max(f.x, 1 - f.x) * (this.w / this.h), Math.max(f.y, 1 - f.y)) + 0.12);
+  }
+  // The match: the lens pushes in on a light until it fills the frame, and pulls back from another one that stood there all along. Both cameras are zoomed for real (their
+  // projection, so nothing is ever a blown-up picture), and in the middle the two lights have one place and one size: r and x, y are those of the light on the screen.
+  _match(inst, slot) {
+    const M = this.mz, n = inst === M.b ? 1 : inst === M.a ? 0 : -1; if (n < 0) return; const g = M.t ? { uv: n ? inst.cutIn : inst.cutOut, r: 0.05 } : n ? inst.glowIn : inst.glowOut, c = inst.camera, P = c.projectionMatrix.elements;
+    let own; if (g.uv) own = { x: g.uv[0] * 2 - 1, y: g.uv[1] * 2 - 1, r: g.r }; else {
+      if (g.d) _v.set(g.d[0], g.d[1], g.d[2]).normalize().multiplyScalar(50).add(_eyeP.setFromMatrixPosition(c.matrixWorld)); else _v.set(g.p[0], g.p[1], g.p[2]);
+      _v.applyMatrix4(c.matrixWorldInverse); const z = -_v.z; if (z < 0.05) return; _v.applyMatrix4(c.projectionMatrix); own = { x: clamp(_v.x, -1.6, 1.6), y: clamp(_v.y, -1.6, 1.6), r: (g.d ? g.r : g.r / z) * P[5] * 0.5 }; } M[n] = own;
+    const kr = 0.5 - Math.sin(Math.asin(clamp(1 - 2 * M.k, -1, 1)) / 3), first = M.k < 0.5, from = first ? M[0] : M[1] || (M.was && M.was[1]) || M[0]; if (!from) return; const h = smooth(first ? remap(kr, 0, 0.5) : 1 - remap(kr, 0.5, 1)) * smooth(this.mg), F = this.w > this.h ? [0.12, 0.10] : [0, 0.20];
+    M.r = Math.exp(lerp(Math.log(from.r), Math.log(M.R), h)); M.x = lerp(from.x, F[0], h); M.y = lerp(from.y, F[1], h);
+    const q = Math.max(1, M.r / own.r), ox = M.x - q * own.x, oy = M.y - q * own.y; P[0] *= q; P[5] *= q; P[8] = P[8] * q + ox * P[11]; P[9] = P[9] * q + oy * P[11]; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); inst.kick = true; if (inst.onzoom) inst.onzoom(q, h);
   }
   // which cut this frame is in, and everything it needs from the two cameras
   _cut(u, A, B, k) {
@@ -319,6 +338,10 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
     }
     const C = CUTS[`${A.id}>${B.id}`]; if (!C) return;
     if (C.veil) { u.md.value = 3; u.fo.value.set(0.5, 0.5); u.vc.value.set(...C.veil, C.glow); u.vl.value.set(...C.flow, C.lean, 0); u.vs.value.set(...C.size, C.sand, 0); return; }
+    const M = this.mz; if (C.match && M && M.r && M[0] && M[1]) { // two lights that are one
+      const none = { c: C.tint, disc: 0 }, a = C.tint ? none : A.i.glowOut, b = C.tint ? none : B.i.glowIn, m = smooth(remap(k, 0.30, 0.66)); this.pair = M.pair; u.md.value = 1.4; u.fo.value.set(M.x * 0.5 + 0.5, M.y * 0.5 + 0.5);
+      u.lk.value.set(M.r, lerp(a.disc ?? 1, b.disc ?? 1, m) * smooth(remap(k, 0.20, 0.42)) * (1 - smooth(remap(k, 0.50, 0.66))), smooth(remap(k, 0.10, 0.48)) * (1 - smooth(remap(k, 0.50, 0.92))), lerp(a.disc ?? 1, b.disc ?? 1, smooth(remap(k, 0.35, 0.6)))); u.lc.value.set(lerp(a.c[0], b.c[0], m), lerp(a.c[1], b.c[1], m), lerp(a.c[2], b.c[2], m)); return;
+    }
     // tint: the place itself glows there, no lamp has to be drawn
     const own = (g, uv) => (C.tint ? { uv, r: 0.05, c: C.tint, disc: 0 } : g), a = own(A.i.glowOut, A.i.cutOut), b = own(B.i.glowIn, B.i.cutIn); if (!a || !b) return; const ra = this._spot(u.LA.value, A.i.camera, a), rb = this._spot(u.LB.value, B.i.camera, b); if (ra < 0 || rb < 0) return; this.pair = `${A.id}>${B.id}`;
     const e = smooth(remap(k, 0.08, 0.88)), up = smooth(remap(k, 0, 0.42)), down = 1 - smooth(remap(k, 0.47, 1)); u.md.value = 2; u.fo.value.set(lerp(u.LA.value.x, u.LB.value.x, e), lerp(u.LA.value.y, u.LB.value.y, e));

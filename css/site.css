@@ -171,6 +171,9 @@ main:focus { outline: none; }
   pointer-events: none;
 }
 .nav > * { pointer-events: auto; }
+/* coming in through the pupil: the place first, then the words */
+html.thru .nav, html.thru .hero-copy, html.thru #hero-hint { animation: thru 0.8s cubic-bezier(0.3, 0, 0.2, 1) var(--thru, 0.7s) backwards; }
+@keyframes thru { from { opacity: 0; } }
 .nav::before {
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 112px; z-index: -1; pointer-events: none !important;
   background: linear-gradient(to bottom, rgba(6, 7, 5, 0.92) 0%, rgba(6, 7, 5, 0.72) 40%, rgba(6, 7, 5, 0) 100%);

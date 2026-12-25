@@ -109,7 +109,7 @@ void main(){ vec2 p=(v*2.-1.)*1.25; float r2=dot(p,p); vec3 d=vec3(2.*p,1.-r2)/(
   c*=smoothstep(1.62,.9,length(p)); c=mix(c,c*c*1.7,.45); o=vec4(sqrt(clamp(c,0.,1.)),smoothstep(-.02,.03,el)); }`;
 
 const F_MAIN = H + `in vec2 v; out vec4 o;
-uniform vec2 R; uniform float dive,sw,asp,hh,D,t,pup,yU,yL,seam,line,linp,expo,black,inn,refl,shut,wide,rot; uniform mat3 G; uniform vec4 lamp,rp[4]; uniform vec3 feel; uniform vec3 K; uniform vec4 ds; uniform sampler2D tA,tB,tE,tV,tL,tS,tN;
+uniform vec2 R; uniform float gate,skin,dive,sw,asp,hh,D,t,pup,yU,yL,seam,line,linp,expo,black,inn,refl,shut,wide,rot; uniform mat3 G; uniform vec4 lamp,rp[4]; uniform vec3 feel; uniform vec3 K; uniform vec4 ds; uniform sampler2D tA,tB,tE,tV,tL,tS,tN;
 const vec3 PV=vec3(0.,0.,-1.68); const float ZC=-.79, RC=1.325;
 float sph(vec3 ro,vec3 rd,vec3 c,float r){ vec3 q=ro-c; float b=dot(q,rd),d=b*b-dot(q,q)+r*r; return d<0.?-1.:-b-sqrt(d); }
 vec4 irA(vec2 q,vec2 g){ vec4 c=textureGrad(tA,q,vec2(g.x,0.),vec2(0.,g.y)); c.rgb*=c.rgb; return c; }
@@ -124,8 +124,10 @@ vec3 aces(vec3 x){ return clamp((x*(2.51*x+.03))/(x*(2.43*x+.59)+.14),0.,1.); }
 // the lids: heights of the two edges over the opening
 float up(float x){ float q=(x+.10)/2.30; return yU*(1.-pow(abs(q),2.3)*1.05)+seam; }
 float lo(float x){ float q=(x-.08)/2.45; return yL*(1.-pow(abs(q),2.1)*1.02)+seam; }
+float mk=1.;
 vec3 env(vec3 r,float bias,out float skyv){ vec2 p=r.xy/(1.+max(r.z,-.6)); vec4 e=textureLod(tE,p/2.5+.5,bias); skyv=e.a; vec3 c=e.rgb*e.rgb; c*=mix(1.,.72+.5*c.b,e.a);
-  float m=dot(r,K); float a=acos(clamp(m,-1.,1.)); float dk=smoothstep(.082,.066,a); vec2 mq=(r.xy-K.xy)*26.; vec3 mc=vec3(1.,.96,.88)*(3.2+5.*smoothstep(.25,.62,n2(mq+9.)*.65+n2(mq*2.3+3.)*.35)); c+=mc*dk+vec3(.55,.70,1.)*(.60*exp(-max(0.,a-.07)*12.)+.07*exp(-a*2.2)); return c; }
+  float m=dot(r,K); float a=acos(clamp(m,-1.,1.)); float dk=smoothstep(.082,.066,a); vec2 mq=(r.xy-K.xy)*26.; vec3 mc=vec3(1.,.96,.88)*(3.2+5.*smoothstep(.25,.62,n2(mq+9.)*.65+n2(mq*2.3+3.)*.35)); c+=mc*dk*mk+vec3(.55,.70,1.)*(.60*exp(-max(0.,a-.07)*12.)+.07*exp(-a*2.2)); return c; }
+float hol=0.;
 void main(){
   vec2 p=(v*2.-1.)*vec2(asp,1.); float cr=cos(rot),sr=sin(rot); p=mat2(cr,sr,-sr,cr)*p; vec2 s=p*hh; vec3 C=vec3(0.,0.,D), rd=normalize(vec3(s/7.,-1.));
   float pm0=0.; vec3 col=vec3(0.); float px=2.*hh/R.y*max(.02,D/7.);
@@ -175,8 +177,8 @@ void main(){
       if(dive>0.&&pm>0.){ vec3 w=vec3(0.); float sr=max(length(s),1e-3), wob=.72+.05*n2(vec2(cos(an*T6),sin(an*T6))*3.+20.); float d=7.*wob/sr, z=D-d, hit=smoothstep(-2.75,-2.35,z);
         if(hit>0.&&d>.02){ float jt=hs(uint(gl_FragCoord.x)*7u+uint(gl_FragCoord.y)*131u); vec2 g2=vec2(g/(T6*.8),g*1.4*d)*1.3; vec3 m=vec3(0.); for(int n=0;n<4;n++){ float zz=-z*.62+(float(n)+jt)*.022; m+=irA(vec2(an+.21+.015*zz,abs(fract(zz*.5+.04)*2.-1.)*.80+.05),g2).rgb; }
           float rg=.30+1.5*pow(abs(n2(vec2(-z*5.5,3.))),2.); w=m*.25*vec3(1.9,1.35,.95)*rg*(.10+1.7*exp(-abs(z+.02)*1.5))*smoothstep(.0,.5,d); w*=hit; }
-        if(sw>0.){ vec2 e=s*mix(.66,.40,sw)/1.325; float e2=dot(e,e), sv; vec3 a2=env(vec3(2.*e,1.-e2)/(1.+e2),.6,sv); w+=(1.-hit)*a2*sw*mix(1.,.62,sw); w+=hit*vec3(.10,.15,.26)*sw*.22*smoothstep(-1.4,-2.6,z); }
-        ir+=w*dive*pm; } }
+        if(sw>0.){ vec2 e=s*mix(.66,.40,sw)/1.325; float e2=dot(e,e), sv; mk=1.-skin; vec3 a2=env(vec3(2.*e,1.-e2)/(1.+e2),.6,sv); mk=1.; w+=(1.-hit)*a2*sw*mix(1.,.62,sw)*(1.-gate); w+=hit*vec3(.10,.15,.26)*sw*.22*smoothstep(-1.4,-2.6,z); }
+        ir+=w*dive*pm; hol=pm*(1.-hit)*gate*(cor<.014?0.:cor>.986?1.:cor); } }
     // on the last pixels of a branch the texture reads of the next one are undefined, and nothing times garbage is still garbage: there the other side is taken whole
     col=cor<.014?sc:cor>.986?ir:mix(sc,ir,cor); col*=lidAO;
     /* tear film: the desert in the cornea, the moon, the lamp */
@@ -186,7 +188,7 @@ void main(){
       float lsh=textureLod(tL,vec2(surf.x*.30+.5,clamp((1.18-surf.y*1.02)*.62-.10,.0,.98)),2.2).r; float shade=1.-.85*clamp(lsh*1.6,0.,1.)*smoothstep(.05,.55,surf.y); shade*=smoothstep(.0,.28,-eU)*.9+.1;
       vec3 add=e*F*ex*shade*mix(.55*smoothstep(1.9,1.0,length(surf.xy)),1.,cor)*mix(1.,.50+.50*pm0,cor);
       vec3 lw=G*(lp-surf); lw=normalize(lw); float al=acos(clamp(dot(rw,lw),-1.,1.)); float li=lamp.z; add+=vec3(1.,.74,.46)*li*F*(170.*exp(-pow(abs(al/.050),2.))+22.*exp(-al*11.)+1.6*exp(-al*2.6))*vec3(1.,.86,.70); // the wet highlight
-      col+=add*(1.-inn);
+      col+=add*(1.-inn)*(1.-skin);
       if(ds.y>.003&&cor>.01){ vec2 np=mix(rw.xy/(1.+max(rw.z,-.6)),rr3.xy/(1.+max(rr3.z,-.6)),.86); vec2 nq=(np-vec2(0.,.012))/ds.x; if(abs(nq.x)<2.6&&abs(nq.y)<1.35){
         vec2 fq=(G*(hc-PV)+PV).xy-lamp.xy; float touch=clamp((lamp.w-.2)*1.4,0.,1.)*smoothstep(.40,.06,length(fq)); float k=cor*smoothstep(0.,.22,ds.y), gone2=max(1.-ds.y,touch*.86), fine=smoothstep(30.,80.,ds.w), lod=max(0.,log2(150.*px/1.325/ds.x)), gd=feel.x; vec2 wd=vec2(1.,.20);
         float soft=cnt(nq,3.4), body=0.; vec3 sc2=vec3(0.); float gm=smoothstep(.05,.85,gd); vec3 lo1=mix(vec3(.022,.030,.062),vec3(.070,.018,.004),gm), mi=mix(vec3(.17,.215,.335),vec3(.62,.235,.040),gm), hi=mix(vec3(.80,.92,1.15),vec3(1.45,.86,.34),gm);
@@ -223,17 +225,17 @@ void main(){
     // light escaping through the seam catches both edges
     c+=(vec3(.55,.72,1.)*exp(-e*20.)*.5+vec3(.4,.55,.9)*exp(-e*5.)*.07)*line*exp(-l.x*l.x*.22);
     if(!u){ float ol=smoothstep(.0,.03,e)*smoothstep(wl+.05,wl,e); c+=vec3(.5,.62,.85)*.05*ol*wet*fall; }
-    c*=.16+.84*(1.-shut)+.10*shut; col=sk>.982?c:sk<.014?col:mix(col,c,sk); }
+    c*=.16+.84*(1.-shut)+.10*shut; col=sk>.982?c:sk<.014?col:mix(col,c,sk); hol*=1.-sk; }
   /* ------- lashes */
   if(gone>0.){ float ks=mix(-.80,1.,smoothstep(.10,.80,yU-yL)/1.); ks=ks<0.?min(ks,-.16):max(ks,.16); float yy=(l.y-up(l.x*.97))/ks; float a=0.; vec2 q=vec2(l.x*.265+.5,yy*.62+.012); if(q.y>0.&&q.y<1.) { float lb=3.1+2.0*smoothstep(.0,.6,q.y), ld=exp2(lb)*.42; vec2 k=ld*vec2(1.,.6)/vec2(2048.,1024.); a=(textureLod(tL,q+k,lb).r+textureLod(tL,q-k,lb).r+textureLod(tL,q+k.yx*vec2(-1.,1.),lb).r)/3.; }
     vec2 q2=vec2(l.x*.265+.5,(lo(l.x*.98)-.10-l.y)*.75+.012); if(q2.y>0.&&q2.y<1.) a=max(a,textureLod(tL,q2,3.7+1.4*q2.y).g*.85);
-    a=clamp(a*1.75,0.,.97); a=max(a,.75*exp(-pow(abs((l.y-up(l.x)-.035)/.050),2.))*(.45+.55*n2(vec2(l.x*13.,2.)))); vec3 lc=vec3(.0012,.0010,.0012)+vec3(1.,.55,.25)*lamp.w*.012/(1.+D2(l-lamp.xy)*2.); col=mix(col,lc*(1.-.6*shut),a*gone*(1.-.55*shut));
+    a=clamp(a*1.75,0.,.97); a=max(a,.75*exp(-pow(abs((l.y-up(l.x)-.035)/.050),2.))*(.45+.55*n2(vec2(l.x*13.,2.)))); vec3 lc=vec3(.0012,.0010,.0012)+vec3(1.,.55,.25)*lamp.w*.012/(1.+D2(l-lamp.xy)*2.); col=mix(col,lc*(1.-.6*shut),a*gone*(1.-.55*shut)); hol*=1.-a*gone;
     // the few right against the glass, far out of focus
     vec2 q3=vec2(s.x*.36/max(1.,asp*.72)+.5+.02*lamp.x,.62+.30*(s.y-.30*yU)/hh); float big=textureLod(tL,q3+vec2(.005,.004),5.4).b+textureLod(tL,q3-vec2(.005,.004),5.4).b; float bk=clamp(big*.85,0.,.72)*smoothstep(.2,1.4,yU-yL)*smoothstep(4.,7.,D); col=mix(col,vec3(.004,.004,.006),bk); }
   /* ------- the hair of light it all starts with */
   if(line>0.){ float y=abs(l.y-seam); float ln=smoothstep(pl*1.1,0.,y-pl*.2)*1.6+exp(-y*26.)*.10+exp(-y*7.)*.03; float ax=abs(p.x)/asp; ln*=smoothstep(.16,.0,yU-yL); col+=vec3(.62,.78,1.)*ln*line*smoothstep(linp+.02,linp-.02,p.x/asp*.5+.5)*(1.-.45*ax*ax); }
   col*=expo; col=aces(col); col=pow(abs(col),vec3(1./2.2)); vec2 vq=v-.5; col*=1.-dot(vq,vq)*.62; col+=(hs(uint(gl_FragCoord.x)*1973u+uint(gl_FragCoord.y)*9277u+uint(t*60.)*26699u)-.5)*.026*smoothstep(0.,.04,dot(col,vec3(.4))+.02);
-  o=vec4(max(col,0.)*(1.-black),1.); }`;
+  hol=clamp(hol,0.,1.); o=vec4(max(col,0.)*(1.-black)*(1.-hol),1.-hol); }`; // hol: where the pupil is open, the page itself stands behind the glass
 // the curtain: black that opens from the middle on to the page behind it
 const F_OPEN = H + `in vec2 v; out vec4 o; uniform vec2 R; uniform float asp,k,line,t; void main(){ vec2 p=(v*2.-1.)*vec2(asp,1.); float l=length(p*vec2(.82,1.18)), m=length(vec2(asp,1.)); float n=n2(p*3.+9.)*.05+hh2(floor(gl_FragCoord.xy/1.6))*.10; float e=k*(m+.75)-.25; float a=smoothstep(e-.16,e+.16,l+n); vec3 c=vec3(0.);
   if(line>0.){ float y=abs(p.y); float ln=smoothstep(2.2/R.y,.6/R.y,y)*.55+exp(-y*30.)*.06; c=vec3(.62,.78,1.)*ln*line*(1.-abs(p.x)/asp*.7); } o=vec4(c*a,a); }`;
@@ -294,7 +296,7 @@ export class Eye {
   get hh() { const a = this.w / this.h; return Math.max(1.05, 0.893 / a); }
   draw(s) {
     const gl = this.gl, a = this.w / this.h; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, this.w, this.h); this.use('main'); const f = (k, v) => gl.uniform1f(this.u(k), v), hh = this.hh;
-    gl.uniform2f(this.u('R'), this.w, this.h); f('asp', a); f('hh', hh); f('D', s.D); f('t', s.t); f('pup', s.pup); f('yU', s.yU); f('yL', s.yL); f('seam', s.seam || 0); f('line', s.line || 0); f('linp', s.linp ?? 2); f('expo', s.expo ?? 1); f('black', s.black || 0); f('inn', s.inn || 0); f('refl', s.refl ?? 9); f('shut', s.shut || 0); f('wide', s.wide || 0); f('dive', s.dive || 0); f('sw', s.sw || 0); f('rot', s.rot || 0);
+    gl.uniform2f(this.u('R'), this.w, this.h); f('asp', a); f('hh', hh); f('D', s.D); f('t', s.t); f('pup', s.pup); f('yU', s.yU); f('yL', s.yL); f('seam', s.seam || 0); f('line', s.line || 0); f('linp', s.linp ?? 2); f('expo', s.expo ?? 1); f('black', s.black || 0); f('inn', s.inn || 0); f('refl', s.refl ?? 9); f('shut', s.shut || 0); f('wide', s.wide || 0); f('dive', s.dive || 0); f('sw', s.sw || 0); f('rot', s.rot || 0); f('gate', s.gate || 0); f('skin', s.skin || 0);
     const cx = Math.cos(s.gx), sx = Math.sin(s.gx), cy = Math.cos(s.gy), sy = Math.sin(s.gy); gl.uniformMatrix3fv(this.u('G'), false, [cx, 0, -sx, -sx * sy, cy, -cx * sy, sx * cy, sy, cx * cy]);
     gl.uniform4f(this.u('lamp'), s.lx, s.ly, s.ls ?? 0, s.lw); gl.uniform4fv(this.u('rp[0]'), s.rp || Eye.still); gl.uniform3f(this.u('feel'), s.load ?? 1, s.wx ?? 9, s.wa ?? 0); { const on = this.tex.tN && s.num != null, n = on ? Math.max(0, Math.min(100, Math.floor(s.num + 1e-6))) : 0; if (on && n !== this.now) { this.compose(n); this.nt = s.t; gl.viewport(0, 0, this.w, this.h); this.use('main'); } this.nz = on ? (this.nz ?? 0.40) + ((n > 99 ? 0.275 : n > 9 ? 0.375 : 0.43) - (this.nz ?? 0.40)) * 0.12 : 0; gl.uniform4f(this.u('ds'), this.nz || 1, on ? s.solid ?? 1 : 0, Math.min(1, (s.t - (this.nt ?? -9)) / 0.07), Math.round(this.nz * 1.325 / (2 * hh / this.h) / (this.w / this.cw > 1.4 ? 2.7 : 2.1))); } const k = s.moon || [-0.44, 0.40]; const kz = Math.sqrt(Math.max(0, 1 - k[0] * k[0] - k[1] * k[1])); gl.uniform3f(this.u('K'), k[0], k[1], kz); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -336,7 +338,8 @@ export class Show {
       if (this.trial && this.nf > this.trial.n + 45) { if (this.ft > this.trial.ft * 0.88) { this.keepQ = true; this.newQ = this.trial.q; if (this.blink < 0) this.blink = t; } this.trial = null; } // fewer pixels did not help: the phone is holding the rate itself (low power), so give the picture back
       else if (!this.trial && !this.keepQ && this.newQ == null && this.slow > 14 && e.q > 0.55 && this.ph === 'look' && this.blink < 0) { this.trial = { ft: this.ft, q: e.q, n: this.nf + 20 }; this.newQ = e.q * 0.76; this.blink = t; this.slow = 0; } } }
     if (this.ph === 'open') { const quick = this.go || this.fast; if (quick && !this.quick) { this.quick = true; this.from = this.O; this.q0 = t; } this.O = quick ? mx(this.from, 1, sm(rm(t - this.q0, 0, this.fast ? 0.40 : 0.30))) : seg(q, O_SLOW); if (this.O >= 0.999) { this.phase('look'); q = 0; } }
-    if (this.ph === 'look') { const auto = (q > (this.fast ? 0.12 : 1.65) && this.ready && this.full && !P.down && t - this.fullAt > (this.fast ? 0.1 : 0.62)) || (this.may && P.down && this.hold.x > 0.93 && t - this.downAt > 1.5) || abs > this.cap - 1.25; if (this.go || (this.tapped >= 0 && t - this.tapped > 0.27) || auto) { this.dur = this.go || this.fast || this.tapped >= 0 ? 0.72 : 0.92; this.D0 = this.D || 7; this.pu0 = this.pu.x; this.phase('dive'); q = 0; this.post({ k: 'dive' }); } }
+    if (this.ph === 'look') { const auto = (q > (this.fast ? 0.12 : 1.65) && this.ready && this.full && !P.down && t - this.fullAt > (this.fast ? 0.1 : 0.62)) || (this.may && P.down && this.hold.x > 0.93 && t - this.downAt > 1.5) || abs > this.cap - 1.25; if (this.go || (this.tapped >= 0 && t - this.tapped > 0.27) || auto) { this.thru = this.ready; /* the desert stands behind the glass: the pupil opens on to it. If it does not yet, there is a moment of black instead */ this.dur = (this.go || this.fast || this.tapped >= 0 ? 0.72 : 0.92) + (this.thru ? 0.30 : 0); this.D0 = this.D || 7; this.pu0 = this.pu.x; this.phase('dive'); q = 0; this.post({ k: 'dive', thru: this.thru, dur: this.dur }); } }
+    if (this.ph === 'dive' && this.thru) { if (!this.in && q >= this.dur * 0.34) { this.in = true; this.post({ k: 'enter' }); } if (q >= this.dur) return false; }
     if (this.ph === 'dive' && q >= this.dur) { this.phase('black'); q = 0; e.empty(); }
     if (this.ph === 'black') { if (q >= 0.12 && (this.ready || abs > this.cap)) { this.phase('out'); q = 0; this.post({ k: 'enter' }); } else { const l = sm(rm(q, 0.22, 0.6)); e.curtain(0, l, t); this.ln = l; return true; } }
     if (this.ph === 'out') { const d = this.go || this.fast ? 0.62 : 0.80, k = rm(q, 0, d); e.curtain(k * k * (1.9 - 0.9 * k), (this.ln || 0) * (1 - rm(k, 0, 0.3)), t); return k < 1; }
@@ -360,7 +363,7 @@ export class Show {
   pose({ O = 1, b = 0, gx = 0, gy = 0, lx = 0.5, ly = -0.4, lw = 0.16, ls = 0, pu = 0.38, dv = 0, D = 7, hold = 0, al = 0, glare = 0, t = this.t }) {
     const s = { t, gx, gy, lx, ly, lw, ls, pup: pu, D }; const oU = 0.93 + gy * 0.85 + 0.12 * al + 0.10 * hold - 0.17 * glare, oL = -1.02 + gy * 0.40 - 0.07 * al - 0.06 * hold + 0.20 * glare; const h = sm(cl(hold)); s.dive = 0.85 * h; s.sw = 0.9 * h; s.wide = 0.5 * h; s.yU = oU * O; s.yL = oL * O; s.yU = mx(s.yU, -0.70, b); s.yL = mx(s.yL, -0.62, b); s.shut = 1 - sm(rm(O, 0.02, 0.55)); s.line = 1 - sm(rm(O, 0.10, 0.62)); s.expo = mx(0.45, 1, sm(rm(O, 0.15, 1))) * (1 - 0.35 * b); s.rot = 0.018 * Math.sin(t * 0.7);
     if (dv > 0) { const D0 = this.D0 || D; const open = sm(rm(dv, 0, 0.42)); s.pup = mx(this.pu0 || pu, 0.74, open); const k = rm(dv, 0.10, 1), z = Math.pow(k, 1.75); s.D = mx(D0, -2.6, 0.35 * k * k + 0.65 * Math.pow(k, 1.05 + 0.5 * (1 - k))); s.D = mx(D0, -2.6, z * 0.25 + 0.75 * (1 - Math.pow(1 - k, 1.7)) * sm(rm(k, 0, 0.45)));
-      s.inn = 1 - rm(s.D, 0.62, 1.5); s.wide = Math.max(s.wide, sm(rm(dv, 0.1, 0.6))); s.dive = Math.max(s.dive, sm(rm(dv, 0.12, 0.4))); s.rot += 0.30 * k * k; s.lw *= 1 - 0.6 * s.dive; s.black = sm(rm(dv, 0.86, 0.985)); s.sw = Math.max(s.sw, sm(rm(dv, 0.35, 0.82))); }
+      s.inn = 1 - rm(s.D, 0.62, 1.5); s.wide = Math.max(s.wide, sm(rm(dv, 0.1, 0.6))); s.dive = Math.max(s.dive, sm(rm(dv, 0.12, 0.4))); s.rot += 0.30 * k * k; s.lw *= 1 - 0.6 * s.dive; s.black = this.thru ? 0 : sm(rm(dv, 0.86, 0.985)); s.gate = this.thru ? sm(rm(dv, 0.40, 0.62)) : 0; s.skin = this.thru ? sm(rm(dv, 0.22, 0.36)) : 0; if (this.thru) s.sw = Math.max(s.sw, sm(rm(dv, 0.16, 0.36))); s.sw = Math.max(s.sw, sm(rm(dv, 0.35, 0.82))); }
     return s;
   }
 }

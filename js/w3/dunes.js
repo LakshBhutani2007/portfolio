@@ -60,15 +60,15 @@ export default {
     const page = !!document.getElementById('hero'); let tau = page ? 0 : 99, go = !page, rate = 1, born = performance.now(); const enter = (e) => { go = true; const d = (e && e.detail) || window.__w3enterDetail; if (d && d.fast) rate = DUR / 1.05; };
     if (page) { if (window.__w3entered) enter(); else addEventListener('w3:enter', enter, { once: true }); }
     const base = U.uC1.value.clone(), warm = U.uC2.value.clone(), amb = U.uAmb.value.clone(), kc = U.uKc.value.clone(), e = new THREE.Euler(0, 0, 0, 'YXZ'), p2 = [0, 0], ray = new THREE.Raycaster(), nd = new THREE.Vector2(); let fT = 0, lampW = 0; const lamp = new THREE.Vector3(0, 8, -50);
-    const eo = (x, k) => 1 - Math.pow(1 - clamp(x), k); let mask = true;
+    const eo = (x, k) => 1 - Math.pow(1 - clamp(x), k); let mask = true, thru = false; // thru: we come in through the pupil of the eye, so this place is lit already
     const inst = {
       scene, camera, bloom: 0.2, exposure: 1.25, cutOut: [0.5, 0.44], letters: N,
       get reveal() { return clamp(tau / DUR); },
       resize() { fr = null; },
       pre() { if (mask) { N.drawMask(); mask = false; } },
       update(f) {
-        const { s, t, ptr } = f, F = frame(f.aspect, f.h), tall = F.tall; if (camera.fov !== F.fov) { camera.fov = F.fov; camera.updateProjectionMatrix(); } fT = t;
-        if (page && !go && performance.now() - born > 6000 && f.dt > 0) go = true;
+        if (!thru && window.__w3dive) thru = true; const { s, t, ptr } = f, F = frame(f.aspect, f.h), tall = F.tall; if (camera.fov !== F.fov) { camera.fov = F.fov; camera.updateProjectionMatrix(); } fT = t;
+        if (page && !go && f.dt > 0) { if (document.documentElement.classList.contains('ent-wait')) born = performance.now(); else if (performance.now() - born > 6000) go = true; } // while the eye is still there it says when
         if (f.reduced) tau = 99; else if (go && f.dt > 0) tau += f.dt * rate * (1 + 5 * smooth(remap(s, 0.04, 0.5))); // scrolling away early hurries it, never cuts it
         if (s > 1.2 || s < -0.3) { tau = 99; go = true; }
         const T = window.__reveal != null ? window.__reveal * DUR : tau;
@@ -77,7 +77,7 @@ export default {
         e.set(F.p(s) + py * 0.012 - 0.055 * dn, F.yw(s) - px * 0.012 - 0.03 * dn, F.rl(s) + Math.sin(t * 0.27) * 0.0025 * calm + 0.03 * dn); camera.quaternion.setFromEuler(e);
         if (N.update(T, t)) mask = true;
         // first light and the moon walking across from the left
-        const ir = clamp(T / 0.7); iris.visible = ir < 1; iU.uR.value = 0.02 + 2.6 * ir * ir * (1.6 - 0.6 * ir); const sw = clamp((T - 0.08) / 1.15), W = 16; U.uSw.value.set(lerp(-62, 90, 1 - Math.pow(1 - sw, 1.7)) + (T > 1.5 ? 400 : 0), W, 0.22, 0); const lit = lerp(0.35, 1, smooth(clamp(T / 0.9)));
+        const ir = clamp(T / 0.7); iris.visible = ir < 1 && !thru; iU.uR.value = 0.02 + 2.6 * ir * ir * (1.6 - 0.6 * ir); const sw = clamp((T - 0.08) / 1.15), W = 16; U.uSw.value.set(lerp(-62, 90, 1 - Math.pow(1 - sw, 1.7)) + (T > 1.5 ? 400 : 0), W, 0.22, 0); const lit = lerp(thru ? 0.8 : 0.35, 1, smooth(clamp(T / 0.9)));
         U.uName.value.set(-0.1, 0.8, 0.25 * (1 - smooth(remap(s, 0.5, 1.1))), 0); U.uStar.value = lit;
         // sodium light walks the edges every eight seconds
         const gt = (T < 90 ? T - 1.5 : t) % 8.4, gq = clamp(gt / 2.3); U.uGlint.value.set(lerp(-60, 62, gq), gt > 0 && gt < 2.3 && !f.reduced ? 0.85 * Math.sin(Math.PI * gq) : 0);

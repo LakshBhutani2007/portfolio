@@ -203,7 +203,7 @@ export default {
     const aim = (X, Y) => { nd.set(X, Y); camera.updateMatrixWorld(); ray.setFromCamera(nd, camera); const o = ray.ray.origin, d = ray.ray.direction; hit.rd.copy(d); const dy = Math.min(d.y, -0.055); const t = Math.min(26, o.y / -dy); hit.x = o.x + d.x * t; hit.z = o.z + d.z * t; hit.d = t; const dn = d.dot(CN); const k = dn < -1e-3 ? tmp.copy(CO).sub(o).dot(CN) / dn : -1; if (k > 0) { tmp.copy(o).addScaledVector(d, k).sub(CO); hit.cx = tmp.x; hit.cy = tmp.dot(CY); } else hit.cx = hit.cy = 99; return hit; };
     const drop = (h, amp) => { const r = rip[ri++ % 5]; r.x = h.x; r.z = h.z; r.cx = h.cx; r.cy = h.cy; r.age = 0; r.amp = amp; };
     return {
-      scene, camera, bloom: 0.2, exposure: 1.2, soft: (s) => 1 - 0.14 * smooth(remap(s, -0.7, -0.35)) * (1 - smooth(remap(s, 0.12, 0.2))), /* the hanging canvas is the costliest picture here, and thick paint can spare the last pixels */ cutIn: [0.52, 0.65], cutOut: [0.57, 0.61],
+      scene, camera, bloom: 0.2, exposure: 1.2, soft: (s) => 1 - 0.14 * smooth(remap(s, -0.7, -0.35)) * (1 - smooth(remap(s, 0.12, 0.2))), /* the hanging canvas is the costliest picture here, and thick paint can spare the last pixels */ cutIn: [0.52, 0.65], cutOut: [0.57, 0.61], glowIn: { disc: 0, uv: [0.52, 0.65], r: 0.045, c: [1.0, 0.92, 0.84] }, glowOut: { disc: 0.5, get d() { return U.uL.value.toArray(); }, r: 0.055, c: [1.0, 0.80, 0.50] },
       resize(w, h) { U.uR.value.set(w, h); },
       tap(x, y) { const h = aim(x, y); drop(h, 0.11 + Math.min(0.10, h.d * 0.008)); },
       update({ s, t, dt, ptr, reduced }) {

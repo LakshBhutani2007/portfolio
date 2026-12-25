@@ -142,8 +142,8 @@ export function tickBeats(st) {
       }
     }
     if (B.title) {
-      // the title card: falls in from in front of the lens, lands at full width, then docks at the top
-      let o = 0, d = 0, l = 1, sub = 0; if (s != null) { const a = remap(s, -0.5, -0.16); o = s < 0 ? smooth(remap(s, -0.5, -0.32)) : 1 - smooth(remap(s, 1.0, 1.2)); l = 1 + 0.42 * Math.pow(1 - a, 3) - 0.012 * Math.sin(Math.PI * remap(s, -0.24, -0.1)); d = smooth(remap(s, B.dock[0], B.dock[1])); sub = remap(s, -0.22, -0.1) * (1 - remap(d, 0, 0.45)); }
+      // the title card: comes up out of the picture, never wider than the screen, stands at full width, then docks at the top
+      let o = 0, d = 0, l = 1, sub = 0; if (s != null) { const a = remap(s, -0.5, -0.16); o = s < 0 ? smooth(remap(s, -0.5, -0.32)) : 1 - smooth(remap(s, 1.0, 1.2)); l = 1 - 0.09 * Math.pow(1 - a, 3) - 0.008 * Math.sin(Math.PI * remap(s, -0.24, -0.1)); d = smooth(remap(s, B.dock[0], B.dock[1])); sub = remap(s, -0.22, -0.1) * (1 - remap(d, 0, 0.45)); }
       const key = `${o.toFixed(3)}|${d.toFixed(4)}|${l.toFixed(4)}|${sub.toFixed(2)}`; if (key !== B.key) { B.key = key; const t = B.title; t.style.opacity = o.toFixed(3); t.style.setProperty('--dock', d.toFixed(4)); t.style.setProperty('--land', l.toFixed(4)); t.classList.toggle('is-live', o > 0.02); if (B.sub) B.sub.style.opacity = sub.toFixed(3); }
       if (B.with) { const c = s == null ? '1' : smooth(remap(d, 0.55, 1)).toFixed(3); if (c !== B.wkey) { B.wkey = c; B.with.style.opacity = c; } }
     }

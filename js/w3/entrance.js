@@ -20,7 +20,7 @@ function bail(e) { if (over) return; if (e) console.warn('entrance:', e); enter(
 let hard = setTimeout(() => { if (!entered) bail('timeout'); }, Math.max(0, LOAD - (performance.now() - T0))); off.push(() => clearTimeout(hard));
 
 function heard(m) { // from the eye
-  if (over) return; if (m.k === 'p') bump(0.25 + 0.75 * m.p); else if (m.k === 'dive') { window.__w3hold = false; if (num) num.className = ''; } else if (m.k === 'num') { inside = true; if (num) { num.remove(); num = null; } } else if (m.k === 'enter') { opened = true; enter(); } else if (m.k === 'end') end(); else if (m.k === 'err') bail(m.m);
+  if (over) return; if (m.k === 'p') bump(0.25 + 0.75 * m.p); else if (m.k === 'dive') { window.__w3hold = false; if (m.thru) { window.__w3dive = { t: performance.now(), d: m.dur * 1000 }; box.style.background = 'none'; html.style.setProperty('--thru', `${(m.dur * 0.6).toFixed(2)}s`); html.classList.add('thru'); setTimeout(() => html.classList.remove('thru'), 3200); } if (num) num.className = ''; } else if (m.k === 'num') { inside = true; if (num) { num.remove(); num = null; } } else if (m.k === 'enter') { opened = true; enter(); } else if (m.k === 'end') end(); else if (m.k === 'err') bail(m.m);
   else if (m.k === 'first') { clearTimeout(hard); hard = setTimeout(() => { if (!entered) bail('timeout'); }, HARD); cv.style.opacity = '1'; if (bar) bar.style.opacity = '0'; setTimeout(count, 2600); }
   if (m.k === 'p' && m.p >= 1) setTimeout(play, fast ? 40 : 110); // the line reaches the other side
 }
