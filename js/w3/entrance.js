@@ -24,10 +24,17 @@ function heard(m) { // from the eye
   else if (m.k === 'first') { clearTimeout(hard); hard = setTimeout(() => { if (!entered) bail('timeout'); }, HARD); cv.style.opacity = '1'; if (bar) bar.style.opacity = '0'; count(); }
   if (m.k === 'p' && m.p >= 1) setTimeout(play, fast ? 40 : 110); // the line reaches the other side
 }
-// how much of the page stands, small and quiet under the eye
-let num = null, shown = 0, seen = 0; const B = () => window.__w3built || { p: 0 };
-function count() { if (num || over) return; num = document.createElement('b'); num.textContent = '0%'; box.appendChild(num); requestAnimationFrame(() => { if (num) num.className = 'on'; });
-  const t = setInterval(() => { const b = B(); shown = Math.min(100, Math.max(shown, shown + (b.p * 100 - shown) * 0.22 + (b.p * 100 > shown ? 0.6 : 0))); if (shown > b.p * 100) shown = Math.max(seen, b.p * 100); seen = shown; if (num) num.textContent = `${Math.round(shown)}%`; }, 60); off.push(() => clearInterval(t)); }
+// what is being built right now, in words, and how much of it stands. The words come into focus the way an eye does, one line at a time
+const DOING = { dunes: 'Pouring the sand', 'ph-intro': 'Switching on the city', rods: 'Wiring up the lights', colonnade: 'Raising the columns', planes: 'Folding paper planes', blocks: 'Stacking the blocks', stairs: 'Counting the stairs. Twice.', numerals: 'Polishing the gold', 'ph-field': 'Finding the medal', 'ph-now': 'Ironing the suit', pond: 'Filling the pond', 'ph-off': 'Dimming the streetlights', 'ph-hello': 'Fixing my hair', dawn: 'Holding back the sunrise' };
+const HOLD = 1500; // ms a line stands, so it can be read: chapters that finish faster than that go by without one
+let num = null, shown = 0, seen = 0; const B = () => window.__w3built || { p: 0, left: ['dunes'] };
+function count() {
+  if (num || over) return; num = document.createElement('b'); const pc = document.createElement('small'); const told = new Set(); let line = null, said = '', at = -1e9; num.appendChild(pc); box.appendChild(num); requestAnimationFrame(() => { if (num) num.className = 'on'; });
+  const say = (text) => { const old = line; said = text; at = performance.now(); line = document.createElement('span'); line.textContent = text; num.insertBefore(line, pc); void line.offsetWidth; line.className = 'on'; if (old) { old.className = 'off'; setTimeout(() => old.remove(), 500); } };
+  const tick = () => { const b = B(); shown = Math.min(100, Math.max(shown, shown + (b.p * 100 - shown) * 0.22 + (b.p * 100 > shown ? 0.6 : 0))); if (shown > b.p * 100) shown = Math.max(seen, b.p * 100); seen = shown; const t = `Loading ${Math.round(shown)}%`; if (pc.textContent !== t) pc.textContent = t;
+    if (b.full) { if (said !== 'Come in.') { say('Come in.'); pc.className = 'done'; } return; }
+    if (performance.now() - at < HOLD) return; const id = (b.left || []).find((x) => DOING[x] && !told.has(x)); if (id) { told.add(id); say(DOING[id]); } }; // the next one that is still being built and has not had its turn
+  tick(); const t = setInterval(tick, 60); off.push(() => clearInterval(t)); }
 let lp = -1; const mayGo = () => { const b = B(); return !!b.may && (b.full || (performance.now() - T0) / 1000 > EARLY); };
 const built = () => { const b = B(); if (b.p !== lp) { lp = b.p; send({ k: 'load', p: b.p }); } if (mayGo()) { send({ k: 'may' }); } if (b.full) send({ k: 'full' }); };
 function play() { if (over) return; const o = { fast, born: Math.min(1.2, (performance.now() - T0) / 1000), cap: WAIT }; box.style.cursor = 'none';
