@@ -89,9 +89,12 @@ export function init(site) {
     const A = st.from, B = st.to, t = st.t, ga = GRAINS[A.id] ? 1 - smooth(remap(t, 0.1, 0.5)) : 0, gb = GRAINS[B.id] ? smooth(remap(t, 0.45, 0.85)) : 0;
     return { a: { id: MAP[A.id], s: st.sa }, b: { id: MAP[B.id], s: st.sb }, k: smooth(remap(t, 0.12, 0.88)), g: GRAINS[A.id] && GRAINS[B.id] ? 1 : Math.max(ga, gb), z: st.zoomFrom != null ? st.zoomFrom : st.zoomTo };
   };
+  // the waiting frame, handed to the eye: it must be the page's own picture, or the way in has a seam
+  const WIDE = 0.5; let waits = 0, sw = 0, sh = 0;
+  const photograph = () => { sw = canvas.width; sh = canvas.height; try { const k = Math.min(1, (w.phone ? 800 : 1500) / Math.min(sw, w.phone ? sw : Math.max(sw, 1))), c = document.createElement('canvas'); c.width = Math.max(2, Math.round(sw * k)); c.height = Math.max(2, Math.round(sh * k)); const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(canvas, 0, 0, c.width, c.height); window.__w3still = { w: c.width, h: c.height, data: new Uint8Array(g.getImageData(0, 0, c.width, c.height).data.buffer), rect: canvas.getBoundingClientRect() }; c.width = c.height = 0; dispatchEvent(new Event('w3:still')); } catch (e) { console.warn('w3 still', e); } };
   function frame(now) {
     requestAnimationFrame(frame); const ms = now - last; last = now; if (document.hidden || dead) return; acc += ms;
-    if (window.__w3hold && html.classList.contains('w3-live')) { acc = 0; w.idle(ms); behind(); return; } // the eye still covers the page: one frame is drawn and waiting, the GPU is the eye's (js/w3/entrance.js)
+    if (window.__w3hold && html.classList.contains('w3-live')) { if (window.__w3peek && (canvas.width !== sw || canvas.height !== sh)) { waits = 2; html.classList.remove('w3-live'); return; } acc = 0; w.idle(ms); behind(); return; } // the eye still covers the page: one frame is drawn and waiting, the GPU is the eye's (js/w3/entrance.js)
     if (w.probe(ms, Math.abs(S.vel || 0) < 60 && !p.down)) return;
     if (!w.pace(ms, acc)) return; // a 120 Hz screen: the world, and the words that ride with it, take every second tick, cooler and steadier
     const step = acc, dt = Math.min(0.05, step / 1000); acc = 0; const st = S.st; if (!st) { w.idle(ms); return; }
@@ -107,15 +110,17 @@ export function init(site) {
     if (!busy && !want.length && rested > 1500 && !mods) { mods = Object.values(MAP).reduce((c, id) => c.then(() => import(`./${id}.js`)).catch(() => 0), Promise.resolve()); } // code only: a jump then waits for pictures, not scripts
     if (cine) for (const x of secs) { const u = y > x.start + (x.pinDist || 0) - S.vh * (x === rcp ? 0.35 : 0.12) && x !== secs[secs.length - 1]; if (u !== !!x._un) { x._un = u; x.el.classList.toggle('unshade', u); } } // the shade under the words fades before its sheet scrolls off, or its edge shows
     if (rcp) { const o = st.kind === 'hold' ? st.sec === rcp : st.from === rcp; if (o !== rcOpen) { rcOpen = o; rcp.el.classList.toggle('rc-open', o); } }
-    { const d = window.__w3dive; if (d) { const x = clamp((now - d.t) / (d.d + 1500)); w.lens = lerp(0.46, 1, 1 - Math.pow(1 - x, 2.6)); if (x >= 1) { window.__w3dive = null; w.lens = 1; } } } // the desert is seen small and whole in the pupil, and is still coming closer after the eye has let us through
+    // the way in: the pupil shows this very picture, small. It grows until it fills the screen (the canvas is scaled, eye3d.js says by how much), and from there the lens goes on at the same speed, until the page stands as it should
+    { const d = window.__w3dive; if (d) { if (!d.open) { w.lens = WIDE; if (d.c >= 1) { d.open = true; d.x = Math.log(WIDE * d.c); canvas.style.transform = ''; w.lens = Math.min(1, WIDE * d.c); } else { const o = window.__w3stillAt || [0.5, 0.5]; canvas.style.transformOrigin = `${(o[0] * 100).toFixed(3)}% ${(o[1] * 100).toFixed(3)}%`; canvas.style.transform = `scale(${d.c.toFixed(5)})`; } }
+      else { const W = 2.4, n = 4, h = dt / n; for (let q = 0; q < n; q++) { d.v += (-W * W * d.x - 2 * W * d.v) * h; d.x += d.v * h; } w.lens = Math.min(1, Math.exp(d.x)); if (d.x > -0.0004 && Math.abs(d.v) < 0.004) { window.__w3dive = null; w.lens = 1; } } } else w.lens = window.__w3hold && window.__w3peek ? WIDE : 1; }
     tickBeats(st); shade(st);
     ov = damp(ov, S.overlay ? 1 : 0, 7, dt); if (ov > 0.995 && S.overlay) { sleep(false); grains.style.opacity = '1'; grains.style.visibility = gKey = ''; w.idle(ms); return; }
     w.zoom = r.z; const g = Math.max(r.g, ov); gOp = Math.abs(g - gOp) < 0.004 ? g : damp(gOp, g, 14, dt); { const o = gOp.toFixed(3); if (o + !site.engine !== gKey) { gKey = o + !site.engine; grains.style.opacity = o; grains.style.visibility = gOp < 0.004 || !site.engine ? 'hidden' : ''; } } idle = gOp < 0.01 ? idle + dt : 0; sleep(idle > 0.2);
     wander(now, dt, lead(), r.a.s);
     w.render({ a: r.a.id ? r.a : null, b: r.b && r.b.id ? r.b : r.b ? { id: null, s: r.b.s } : null, k: r.k, alpha: 1 - ov, v: clamp((S.vel || 0) / 3000, -1.5, 1.5) }, dt); w.adapt(step);
-    if (!html.classList.contains('w3-live') && w.drew) html.classList.add('w3-live');
+    if (!html.classList.contains('w3-live') && w.drew && (!(window.__w3hold && window.__w3peek) || ++waits >= 4)) { if (window.__w3hold && window.__w3peek) photograph(); html.classList.add('w3-live'); } // a few frames, so that shadows and light have settled before the picture is taken
   }
-  import('./sound.js').then((m) => m.initSound(site)).catch((e) => console.warn('w3 sound:', e));
+  import('./sound.js').then((m) => { site.sound = m.initSound(site); }).catch((e) => console.warn('w3 sound:', e));
   site.w3 = { w, load, get asleep() { return asleep; }, get ready() { return [...w.insts.keys()]; }, map: MAP };
   requestAnimationFrame(frame);
 }

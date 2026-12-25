@@ -247,7 +247,7 @@ void main(){ vec2 fc=gl_FragCoord.xy; vec2 q=(v-.5)*vec2(R.x/R.y,1.); vec3 c;
     const w = Math.min(slot.main.width, Math.max(2, Math.round(this.w * q))), h = Math.min(slot.main.height, Math.max(2, Math.round(this.h * q))), c = inst.camera;
     this._fit(inst, w, h); if (inst.kick) { c.updateProjectionMatrix(); inst.kick = false; }
     this.jump = inst.at !== this.frame - 1 || Math.abs(s - inst.s) > 0.03; inst.at = this.frame; inst.s = s;
-    inst.update(this._f(s, dt, v, w, h)); this._live(inst); c.updateMatrixWorld(); if (this.mz) this._match(inst, slot); if (this.lens !== 1) { const P = c.projectionMatrix.elements; P[0] *= this.lens; P[5] *= this.lens; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); inst.kick = true; } if (hid) return; // its camera and its light are up to date, its picture is not seen
+    inst.update(this._f(s, dt, v, w, h)); this._live(inst); c.updateMatrixWorld(); if (this.mz) this._match(inst, slot); if (this.lens !== 1) { const P = c.projectionMatrix.elements; P[0] *= this.lens; P[5] *= this.lens; P[8] *= this.lens; P[9] *= this.lens; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); inst.kick = true; } if (hid) return; // its camera and its light are up to date, its picture is not seen
     const two = this.touch || this.qr < this.start * 0.8 ? 2 : 1; this.every = hand === 2 ? 4 : hand === 1 ? Math.max(2, two) : two; this.phase = hand === 1 ? 1 : 0; this.hand = !!hand;
     if (inst.pre) inst.pre(this.r); // reflections and other offscreen work
     const m = slot.main; m.viewport.set(0, 0, w, h); this._ms = true; this.r.setRenderTarget(m); this.r.render(inst.scene, c); this._ms = false;

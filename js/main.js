@@ -774,6 +774,9 @@ function applyDom(y, st) {
     else if (s.i > st.i) phase = (s.def.run(0) || {}).phase || 'a';
     if (noGL) phase = 'c';
     if (phase !== s.phase) { s.phase = phase; s.el.dataset.phase = phase; }
+    // its words belong to the picture now on screen (phones and tablets: the stages are fixed layers, css/w3.css, and only the ones in use are painted)
+    const near = noGL || s === pk || (st.kind === 'trans' ? st.from === s || st.to === s : st.sec === s);
+    if (near !== s.near) { s.near = near; s.el.classList.toggle('is-near', near); }
     if (on !== s.on) {
       s.on = on;
       s.el.classList.toggle('is-on', on);
@@ -1330,6 +1333,8 @@ function frame(now) {
   const y = S.jump ? raw : S.smooth.y;
   const v = (raw - (S.rawPrev ?? raw)) / dt;
   S.rawPrev = raw;
+  // past the end of its pin a stage leaves upwards with the page, as it always did: the printed receipt has to be gone when the next title comes
+  if (CINE && !STEADY) for (const s of secs) { const up = s.near ? Math.max(0, Math.round(raw - s.start - s.pinDist)) : 0; if (up !== (s.up || 0)) { s.up = up; s.stage.style.transform = up ? `translate3d(0,${-up}px,0)` : ''; } }
   S.vel += (v - S.vel) * (1 - Math.exp(-dt * 13.4)); // 0.2 at 60 Hz, the same feel at 90 and 120
 
   loaderTick(dt);

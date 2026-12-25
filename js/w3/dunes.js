@@ -67,12 +67,12 @@ export default {
       resize() { fr = null; },
       pre() { if (mask) { N.drawMask(); mask = false; } },
       update(f) {
-        if (!thru && window.__w3dive) thru = true; const { s, t, ptr } = f, F = frame(f.aspect, f.h), tall = F.tall; if (camera.fov !== F.fov) { camera.fov = F.fov; camera.updateProjectionMatrix(); } fT = t;
+        if (tau === 0) thru = !!window.__w3peek; const { s, t, ptr } = f, F = frame(f.aspect, f.h), tall = F.tall; if (camera.fov !== F.fov) { camera.fov = F.fov; camera.updateProjectionMatrix(); } fT = t;
         if (page && !go && f.dt > 0) { if (document.documentElement.classList.contains('ent-wait')) born = performance.now(); else if (performance.now() - born > 6000) go = true; } // while the eye is still there it says when
         if (f.reduced) tau = 99; else if (go && f.dt > 0) tau += f.dt * rate * (1 + 5 * smooth(remap(s, 0.04, 0.5))); // scrolling away early hurries it, never cuts it
         if (s > 1.2 || s < -0.3) { tau = 99; go = true; }
         const T = window.__reveal != null ? window.__reveal * DUR : tau;
-        const cam = eo(T / 2.2, 3), dn = 1 - cam; xzp(F, s); const calm = 1 - smooth(remap(s, 0.35, 0.66)) + smooth(remap(s, 1.25, 1.6)), px = ptr.sx * ptr.on * calm, py = ptr.sy * ptr.on * calm;
+        const q3 = clamp(T / rate / 2.6), cam = thru ? q3 * q3 * q3 * (q3 * (q3 * 6 - 15) + 10) : eo(T / 2.2, 3), dn = 1 - cam; /* through the pupil: standing still while the pictures change hands, then down to the sand */ xzp(F, s); const calm = (1 - smooth(remap(s, 0.35, 0.66)) + smooth(remap(s, 1.25, 1.6))) * (thru ? cam : 1), px = ptr.sx * ptr.on * calm, py = ptr.sy * ptr.on * calm;
         camera.position.set(p2[0] + px * 1.3 + Math.sin(t * 0.23) * 0.16 * calm - 3.2 * dn, F.y(s) + py * 0.45 + Math.sin(t * 0.31) * 0.05 * calm + 5.5 * dn * dn + 1.2 * dn, p2[1] + 9 * dn - Math.sin(t * 0.11) * 0.35 * calm);
         e.set(F.p(s) + py * 0.012 - 0.055 * dn, F.yw(s) - px * 0.012 - 0.03 * dn, F.rl(s) + Math.sin(t * 0.27) * 0.0025 * calm + 0.03 * dn); camera.quaternion.setFromEuler(e);
         if (N.update(T, t)) mask = true;

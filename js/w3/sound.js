@@ -303,7 +303,8 @@ export function initSound(site) {
   const S = site.S, btn = document.createElement('button'); btn.type = 'button'; btn.className = 'nav-sound'; btn.setAttribute('aria-pressed', 'false'); btn.innerHTML = '<span>Sound</span><i class="ns-lv" aria-hidden="true"><b></b><b></b><b></b></i>';
   const before = nav.querySelector('.nav-main') || nav.querySelector('.nav-menu'); nav.insertBefore(btn, before);
   const bars = [...btn.querySelectorAll('b')], SCALE = Array.from({ length: 25 }, (_, i) => `scaleY(${(0.14 + (0.86 * i) / 24).toFixed(3)})`), shown = [-1, -1, -1], REST = [0.22, 0.52, 0.12], lvl = [0, 0, 0];
-  let ac = null, score = null, an = null, bins = null, on = false, armed = recall(), loop = 0, stopT = 0, film = false, warm = false, busy = true;
+  const touch = matchMedia('(pointer: coarse)').matches; // a phone or a tablet: sound starts only from the button there, because it now plays with the silent switch on, and nobody should be surprised by it in a quiet room
+  let ac = null, score = null, an = null, bins = null, on = false, armed = !touch && recall(), loop = 0, stopT = 0, film = false, warm = false, busy = true;
   const f = { a: 'dunes', sa: 0, b: null, sb: 0, k: 0, z: null, vel: 0, pv: 0, on: 0, down: false };
 
   const bar = (i, v) => { const n = Math.round(clamp(v) * 24); if (n !== shown[i]) { shown[i] = n; bars[i].style.transform = SCALE[n]; } };
@@ -325,26 +326,38 @@ export function initSound(site) {
   const wake = () => { if (ac && ac.state !== 'running' && ac.state !== 'closed') { const p = ac.resume(); if (p && p.catch) p.catch(() => {}); } };
   const session = (t) => { try { if (navigator.audioSession) navigator.audioSession.type = t; } catch (e) { /* older Safari */ } };
 
+  // iPhone and iPad: web audio counts as a ringer sound, so the silent switch mutes it. Pressing "Sound" means wanting to hear it: the page asks to be treated like a
+  // music player ('playback'), and for browsers without that API a silent <audio> loop, played inside the same tap, moves the page to the media channel
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1); let mute = null;
+  const channel = (v) => {
+    session(v ? 'playback' : 'auto'); if (!ios) return;
+    if (v && !mute) { const n = 4000, b = new Uint8Array(44 + n).fill(128), d = new DataView(b.buffer), w = (o, s) => { for (let i = 0; i < s.length; i++) b[o + i] = s.charCodeAt(i); }; w(0, 'RIFF'); d.setUint32(4, 36 + n, true); w(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, 8000, true); d.setUint32(28, 8000, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true); w(36, 'data'); d.setUint32(40, n, true);
+      mute = document.createElement('audio'); mute.loop = true; mute.preload = 'auto'; mute.setAttribute('playsinline', ''); mute.setAttribute('x-webkit-airplay', 'deny'); mute.disableRemotePlayback = true; mute.src = URL.createObjectURL(new Blob([b], { type: 'audio/wav' })); }
+    if (v) { const p = mute.play(); if (p && p.catch) p.catch(() => {}); } else if (mute) mute.pause();
+  };
+  // the answer to the tap itself: two struck notes, there at once, while the score is still being made
+  const chime = () => { const t = ac.currentTime + 0.03; [[587.33, 0, 0.16], [880, 0.11, 0.12], [1174.66, 0.2, 0.05]].forEach(([fq, d, g]) => { const o = ac.createOscillator(), e = ac.createGain(); o.type = 'sine'; o.frequency.value = fq; e.gain.setValueAtTime(0, t + d); e.gain.linearRampToValueAtTime(g, t + d + 0.012); e.gain.exponentialRampToValueAtTime(0.0004, t + d + 1.5); o.connect(e); e.connect(ac.destination); e.connect(an); o.start(t + d); o.stop(t + d + 1.6); }); };
+
   function start() { // always inside a gesture
-    armed = false; on = true; clearTimeout(stopT); hush = 0; session('ambient'); // a silenced phone stays silent, and their own music keeps playing
+    armed = false; on = true; clearTimeout(stopT); hush = 0; channel(true);
     if (!ac) {
       try { ac = new AC({ latencyHint: 'balanced' }); } catch (e) { ac = new AC(); }
       const b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, ac.sampleRate); b.connect(ac.destination); b.start(0); // opens the output on older iOS
-      score = new Score(ac, { seed: (Math.random() * 1e6) | 0 }); an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.55; an.minDecibels = -95; an.maxDecibels = -25; bins = new Uint8Array(an.frequencyBinCount); score.end.connect(ac.destination); score.end.connect(an);
+      score = new Score(ac, { seed: (Math.random() * 1e6) | 0 }); an = ac.createAnalyser(); an.fftSize = 256; an.smoothingTimeConstant = 0.55; an.minDecibels = -95; an.maxDecibels = -25; bins = new Uint8Array(an.frequencyBinCount); if (touch) score.full = 0.55; score.end.connect(ac.destination); score.end.connect(an); // a phone's speaker is small and the street is loud
       ac.onstatechange = () => { if (on && ac.state !== 'running') still(); };
     }
-    wake(); if (warm) score.fade(1, 0.5); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('is-on'); run(true); step();
+    wake(); chime(); if (warm) score.fade(1, 0.5); btn.setAttribute('aria-pressed', 'true'); btn.classList.add('is-on'); run(true); step();
   }
-  function stop() { on = false; armed = false; btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('is-on'); still(); run(false); if (!ac) return; score.fade(0, 0.14); clearTimeout(stopT); stopT = setTimeout(() => { if (!on) { ac.suspend().catch(() => {}); session('auto'); } }, 800); }
-  btn.addEventListener('click', () => { if (on && ac && ac.state !== 'running' && !quiet()) { wake(); return; } if (on) stop(); else start(); store(on); });
+  function stop() { on = false; armed = false; btn.setAttribute('aria-pressed', 'false'); btn.classList.remove('is-on'); still(); run(false); if (!ac) return; score.fade(0, 0.14); clearTimeout(stopT); stopT = setTimeout(() => { if (!on) { ac.suspend().catch(() => {}); channel(false); } }, 800); }
+  btn.addEventListener('click', () => { if (on && ac && ac.state !== 'running' && !quiet()) { channel(true); wake(); return; } if (on) stop(); else start(); store(on); });
 
   // a returning visitor who left it on gets it back at their first touch; any touch also revives a context
   // that a phone call or the lock screen interrupted
-  const gesture = (e) => { if (document.hidden || (e.target && e.target.closest && e.target.closest('.nav-sound'))) return; if (armed && !on) { start(); } else if (on && ac && ac.state !== 'running' && !quiet()) wake(); };
+  const gesture = (e) => { if (document.hidden || (e.target && e.target.closest && e.target.closest('.nav-sound'))) return; if (armed && !on) { start(); } else if (on && ac && (ac.state !== 'running' || (mute && mute.paused)) && !quiet()) { channel(true); wake(); } };
   for (const t of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(t, gesture, { passive: true, capture: true });
-  document.addEventListener('visibilitychange', () => { if (!on || !ac) return; clearTimeout(stopT); if (document.hidden) { run(false); score.fade(0, 0.03); stopT = setTimeout(() => { if (document.hidden) ac.suspend().catch(() => {}); }, 140); still(); } else { hush = quiet() ? 1 : 0; if (!hush) { wake(); score.fade(1, 0.6); } run(true); } });
+  document.addEventListener('visibilitychange', () => { if (!on || !ac) return; clearTimeout(stopT); if (document.hidden) { run(false); if (mute) mute.pause(); score.fade(0, 0.03); stopT = setTimeout(() => { if (document.hidden) ac.suspend().catch(() => {}); }, 140); still(); } else { hush = quiet() ? 1 : 0; if (!hush) { channel(true); wake(); score.fade(1, 0.6); } run(true); } });
   const films = () => { film = [...document.querySelectorAll('video')].some((v) => !v.paused && !v.ended && !v.muted && v.volume > 0); }; for (const t of ['play', 'pause', 'ended', 'volumechange']) document.addEventListener(t, films, true);
   addEventListener('w3:tap', (e) => { if (!on || !ac || ac.state !== 'running' || quiet()) return; const d = e.detail || {}; score.tap(d.scene || f.a, clamp(d.x || 0, -1, 1), clamp(d.y || 0, -1, 1)); });
   still();
-  return { get on() { return on; }, get context() { return ac; }, get score() { return score; }, start, stop, button: btn };
+  return { get level() { if (!an) return 0; const b = new Float32Array(an.fftSize); an.getFloatTimeDomainData(b); return Math.max(...b.map(Math.abs)); }, get mute() { return mute; }, get on() { return on; }, get context() { return ac; }, get score() { return score; }, start, stop, button: btn };
 }
