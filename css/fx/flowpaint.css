@@ -1,0 +1,13 @@
+/* flowpaint: Monet's Water Lilies as sliding strokes, under the reveal lens (Beyond) */
+.photo-monet.fp { overflow: hidden; }
+.fp-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  pointer-events: none; opacity: 0;
+  transform-origin: 50% 50%;
+}
+.fp-canvas.fp-live { will-change: opacity, transform; }
+/* no grains (stub or no WebGL): the strokes are the painting; a tap, click or keyboard focus still
+   opens the real one (the full-bleed figure is always under the mouse, so hover does not count) */
+html.grains-off .photo-monet.fp-ready img { opacity: 0; transition: opacity 400ms ease; }
+html.grains-off .photo-monet.fp-ready:focus-within img,
+html.grains-off .photo-monet.fp-ready.is-open img { opacity: 1; }

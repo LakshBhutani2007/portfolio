@@ -1,0 +1,12 @@
+/* vision: ASCII film preview and blob-tracking HUD, drawn over the field chapter's film.
+   Both canvases sit under .film-ui (z 2) and never take pointer events, so Play, Sound and the
+   touch toggle in films.js keep working. */
+.film-frame.vz { isolation: isolate; }
+.vz-ascii, .vz-hud {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%;
+  display: block; pointer-events: none; z-index: 1;
+}
+.vz-ascii.is-off { opacity: 0; }
+.vz-hud { opacity: 0; transition: opacity 320ms ease; }
+.vz-hud.is-on { opacity: 1; transition-duration: 160ms; }
+@media (prefers-reduced-motion: reduce) { .vz-hud { transition: none; } }

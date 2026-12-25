@@ -1,0 +1,19 @@
+/* Strike: glyph rain and the lightning burn at the Hisaab to Receipts seam (js/fx/strike.js).
+   One viewport canvas right after #grains: above the grains, under all page text. */
+.fx-strike {
+  position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+  z-index: 0; pointer-events: none;
+  visibility: hidden;
+}
+.fx-strike.is-on { visibility: visible; }
+
+/* the heading is held back while it burns in as cells, then handed back */
+#receipts.fx-strike-burn .rc-head .display {
+  opacity: 0 !important; transform: none !important; transition: none !important;
+}
+#receipts.fx-strike-hand .rc-head .display {
+  transition: opacity 150ms linear !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .fx-strike { display: none; }
+}

@@ -1,0 +1,84 @@
+/* editorial: the portrait as a poster, and data strips on two Field photos */
+
+/* ---------- portrait poster ---------- */
+.ed-poster {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: 0; transform: translateY(0);
+  transition: opacity 300ms ease, transform 420ms var(--ease-out);
+}
+.ed-poster.is-in { opacity: 1; transform: none; transition: opacity 160ms ease; }
+.ed-poster.is-out {
+  opacity: 0; transform: translateY(-16px); visibility: hidden;
+  transition: opacity 300ms ease, transform 420ms var(--ease-out), visibility 0s linear 300ms;
+}
+.ed-type { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+
+/* editorial.js places the portrait (low and large on desktop, under the masthead when stacked);
+   the engine glues the grain head to this rect */
+#portrait.ed-placed .photo-face {
+  position: absolute; left: var(--ed-fx); top: var(--ed-fy); height: var(--ed-fh);
+  margin: 0; grid-area: auto; justify-self: auto; align-self: auto;
+}
+/* it fades in with its chapter but never slides: the cut is measured against this exact rect */
+html.js #portrait.ed-placed .photo-face[data-in] { transform: none !important; }
+/* the words are drawn on the canvas; the line stays in the page for screen readers */
+#portrait.ed-on .pt-text .lead {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+#portrait.ed-placed .pt-text { position: absolute; grid-area: auto; left: var(--ed-hx); top: var(--ed-hy); margin: 0; max-width: 40ch; }
+#portrait.ed-on .pt-text .small { margin-top: 0; }
+
+/* ---------- data strips (desktop only: on smaller screens they would crowd the stack) ---------- */
+.ed-strip {
+  margin: 0; font-size: var(--fs-small); font-stretch: 108%; font-weight: 520; line-height: 1.35;
+  letter-spacing: 0.01em; color: var(--ink);
+}
+.ed-strip .ed-row { position: relative; display: grid; grid-template-columns: 4.6em minmax(0, 1fr); column-gap: 14px; padding: 7px 0 6px; }
+.ed-strip .ed-row::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--ink-3);
+  opacity: 0.6; transform-origin: 0 50%;
+}
+.ed-strip dt { color: var(--ink-2); }
+.ed-strip dd { margin: 0; color: var(--ink); min-width: 0; }
+.ed-strip .ed-num { font-variant-numeric: normal; }
+.ed-strip .ed-row.ed-wait { visibility: hidden; }
+
+@media (max-width: 999px) { .ed-strip { display: none; } }
+@media (min-width: 1000px) {
+  /* under the Ranchi photo: the caption on the left, the rows on the right, one rule across */
+  #field .photo-ranchi.ed-has-under { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--gut); align-items: start; }
+  #field .photo-ranchi.ed-has-under .photo-box { grid-column: 1 / -1; }
+  #field .photo-ranchi.ed-has-under .caption { grid-column: 1; position: relative; margin-top: 12px; padding-top: 7px; max-width: none; }
+  #field .photo-ranchi.ed-has-under .caption::before {
+    content: ""; position: absolute; left: 0; right: calc(-1 * var(--gut)); top: 0; height: 1px; background: var(--ink-3); opacity: 0.6;
+    transform-origin: 0 50%;
+  }
+  #field .photo-ranchi .ed-strip { grid-column: 2; margin-top: 12px; }
+  #field .photo-ranchi.ed-has-under { container-type: inline-size; }
+  /* beside the tall IIT Delhi photo, sitting on its bottom edge */
+  #field .photo-iit .ed-strip-side { position: absolute; left: calc(100% + 28px); bottom: 0; width: min(var(--ed-gap, 260px), 300px); }
+  #field .photo-iit.ed-side-off .ed-strip-side { display: none; }
+  /* placed under the IIT Delhi story instead: in the text column, above the film */
+  #field .entry-iit .ed-strip-entry { position: static; width: auto; max-width: 52ch; margin-top: 16px; }
+}
+
+/* a narrow Ranchi photo (short laptops): caption, then the rows, both at full width */
+@container (max-width: 620px) {
+  #field .photo-ranchi.ed-has-under .caption { grid-column: 1 / -1; }
+  #field .photo-ranchi.ed-has-under .caption::before { right: 0; }
+  #field .photo-ranchi .ed-strip { grid-column: 1 / -1; margin-top: 10px; }
+}
+
+/* in with the photo: rules draw left to right, rows rise after them */
+html.js .ed-strip .ed-row { opacity: 0; transform: translateY(6px); transition: opacity 240ms ease, transform 240ms ease; }
+html.js .ed-strip .ed-row::before, html.js #field .photo-ranchi.ed-has-under .caption::before { transform: scaleX(0); transition: transform 240ms ease; }
+html.js .is-shown .ed-strip .ed-row {
+  opacity: 1; transform: none;
+  transition: opacity 520ms var(--ease-out) calc(320ms + var(--k, 0) * 80ms), transform 520ms var(--ease-out) calc(320ms + var(--k, 0) * 80ms);
+}
+html.js .is-shown .ed-strip .ed-row::before, html.js #field .photo-ranchi.ed-has-under.is-shown .caption::before {
+  transform: none; transition: transform 800ms var(--ease-out) calc(180ms + var(--k, 0) * 80ms);
+}
+html.no-webgl .ed-strip .ed-row, html.reduced .ed-strip .ed-row { opacity: 1; transform: none; transition: none; }
+html.no-webgl .ed-strip .ed-row::before, html.reduced .ed-strip .ed-row::before,
+html.no-webgl #field .photo-ranchi.ed-has-under .caption::before, html.reduced #field .photo-ranchi.ed-has-under .caption::before { transform: none; transition: none; }

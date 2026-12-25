@@ -1,0 +1,134 @@
+/* receipt: the full list of Receipts, printed as a thermal till receipt (phase c) */
+
+/* faces clamped to a width, so the canvas copy (PNG) is condensed too */
+@font-face {
+  font-family: "Rcp Mona";
+  src: url(../../fonts/mona-sans-latin-standard-normal.woff2) format("woff2-variations");
+  font-weight: 200 900; font-stretch: 85%; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: "Rcp Mona Tight";
+  src: url(../../fonts/mona-sans-latin-standard-normal.woff2) format("woff2-variations");
+  font-weight: 200 900; font-stretch: 75%; font-style: normal; font-display: swap;
+}
+
+/* the next chapter overlaps this one by a viewport (.overlap, pinned mode only), and its box and GSAP
+   pin-spacer would swallow clicks on "Save the receipt". Let them pass through; its stage sets its own
+   pointer-events (site.css), and its after-flow gets them back. */
+#receipts.rcp-ready + .chapter.overlap { pointer-events: none; }
+#receipts.rcp-ready + .chapter.overlap > .after { pointer-events: auto; }
+
+/* the plain list stays in the page for screen readers; the paper is its twin */
+#receipts.rcp-ready .rc-all > * { clip-path: inset(50%); pointer-events: none; }
+
+.rcp {
+  --rcp-paper: #F1EEE6; --rcp-ink: #151512;
+  position: absolute; z-index: 3;
+  width: var(--rcp-w, 320px);
+  display: flex; flex-direction: column; align-items: stretch;
+  pointer-events: none;
+  visibility: hidden; opacity: 0;
+  transition: opacity 240ms ease, visibility 0s linear 240ms;
+}
+.rcp[data-state="feeding"], .rcp[data-state="printed"], .rcp[data-state="retracting"] {
+  visibility: visible; opacity: 1;
+  transition: opacity 120ms ease, visibility 0s;
+}
+.rcp[data-mode="stage"] { left: calc(50% - var(--rcp-w, 320px) / 2); bottom: 26px; }
+.rcp[data-mode="hold"] { left: var(--m); top: 0; }
+@media (min-width: 600px) { .rcp[data-mode="hold"] { left: calc(50% - var(--rcp-w, 320px) / 2); } }
+
+/* narrow screens: a zero-height layer at the end of the section. Its bottom inset keeps it at Y0
+   (under the heading) while its natural place is further down, so the receipt holds through the
+   after-flow like a pinned thing, and can never leave the section. */
+.rcp-hold {
+  position: -webkit-sticky; position: sticky; z-index: 2;
+  bottom: calc(100vh - var(--rcp-y0, 160px));
+  bottom: calc(100dvh - var(--rcp-y0, 160px));
+  height: 0; pointer-events: none;
+}
+/* short phone screens: the save line sits above the paper, beside the heading */
+.rcp[data-save="top"] .rcp-save { position: absolute; right: 0; bottom: 100%; margin: 0 0 22px; align-self: auto; }
+
+/* the printer mouth: everything below its line is still inside the printer */
+.rcp-win { position: relative; clip-path: inset(-100vh -80px 0 -80px); }
+.rcp-feed { transform-origin: 50% 100%; }
+.rcp-slot {
+  position: relative; height: 1px; margin: 0 -20px;
+  background: var(--ink-3);
+}
+.rcp-slot::after {
+  content: ""; position: absolute; left: 0; right: 0; top: 1px; height: 3px; background: #000;
+}
+
+.rcp-paper {
+  background-color: var(--rcp-paper); background-repeat: repeat; background-size: 120px 120px;
+  color: var(--rcp-ink);
+  padding: calc(var(--rcp-fs, 14px) * 1.75) calc(var(--rcp-fs, 14px) * 1.3) calc(var(--rcp-fs, 14px) * 1.55);
+  font-family: "Mona Sans", "Arial Narrow", Arial, sans-serif;
+  font-size: var(--rcp-fs, 14px); line-height: 1.28;
+  font-stretch: 85%; font-weight: 500;
+  user-select: none; -webkit-user-select: none;
+}
+.rcp-paper p { margin: 0; }
+.rcp-name {
+  font-size: calc(var(--rcp-fs, 14px) * 2.7); font-stretch: 75%; font-weight: 800;
+  line-height: 0.92; letter-spacing: -0.012em; text-align: center;
+}
+.rcp-sub { margin-top: 0.45em !important; text-align: center; font-size: 0.9em; }
+.rcp-rule {
+  display: block; height: 0; margin: 1em 0; border: 0; border-top: 1px dashed var(--rcp-ink);
+}
+.rcp-cols { display: flex; justify-content: space-between; font-size: 0.84em; font-weight: 640; font-stretch: 90%; }
+.rcp-items { margin: 0.55em 0 0; padding: 0; list-style: none; }
+.rcp-items li { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 0.9em; margin-top: 0.42em; }
+.rcp-items li:first-child { margin-top: 0; }
+.rcp-n { flex: 0 1 auto; min-width: 0; text-wrap: pretty; }
+.rcp-f { margin-left: auto; white-space: nowrap; font-weight: 660; text-align: right; }
+.rcp-line + .rcp-line { margin-top: 0.3em !important; }
+.rcp-split { display: flex; justify-content: space-between; column-gap: 0.9em; }
+.rcp-code { text-align: center; }
+.rcp-small { font-size: 0.86em; }
+.rcp-bars { display: block; margin: 0.55em auto 0.45em; }
+.rcp-hri { letter-spacing: 0.01em; }
+
+.rcp-save {
+  align-self: flex-start; margin-top: 14px;
+  font-size: 14px; font-stretch: 108%; font-weight: 520; line-height: 1.2;
+  visibility: hidden; opacity: 0; pointer-events: none;
+  transition: opacity 200ms ease, visibility 0s linear 200ms;
+}
+.rcp[data-state="printed"] .rcp-save {
+  visibility: visible; opacity: 1; pointer-events: auto;
+  transition: opacity 320ms var(--ease-out) 260ms, visibility 0s;
+}
+
+/* framed viewers refuse downloads: the copy opens here to be saved by hand */
+.rcp-view {
+  position: fixed; inset: 0; z-index: 60;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+  padding: calc(var(--nav-h, 64px) + 8px) var(--m) 24px;
+  background: var(--night);
+  opacity: 0; transition: opacity 220ms ease;
+}
+.rcp-view.is-on { opacity: 1; }
+.rcp-view-img { display: block; max-width: min(100%, 480px); max-height: calc(100svh - var(--nav-h, 64px) - 110px); width: auto; height: auto; -webkit-touch-callout: default; }
+.rcp-view-bar { display: flex; align-items: baseline; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.rcp-view-note { margin: 0; font-size: var(--fs-small); color: var(--ink-2); }
+.rcp-view-close { font-size: var(--fs-small); font-weight: 520; }
+
+/* small type on phones: tighter leading so the whole slip fits under the heading */
+.rcp[data-tight="1"] .rcp-paper { line-height: 1.2; padding: calc(var(--rcp-fs) * 1.5) calc(var(--rcp-fs) * 1.15) calc(var(--rcp-fs) * 1.35); }
+.rcp[data-tight="1"] .rcp-items li { margin-top: 0.34em; }
+.rcp[data-tight="1"] .rcp-rule { margin: 0.8em 0; }
+.rcp[data-tight="1"] .rcp-name { font-size: calc(var(--rcp-fs) * 2.5); }
+
+@media (prefers-reduced-motion: reduce) {
+  .rcp, .rcp[data-state], .rcp-save, .rcp[data-state="printed"] .rcp-save, .rcp-view { transition: none; }
+}
+
+/* touch: the save line's hit area grows with the .dots padding (site.css); keep its place */
+@media (pointer: coarse) {
+  .rcp-save { margin-top: 5px; margin-bottom: -7px; } /* 16 px from the slot line to the type */
+  .rcp[data-save="top"] .rcp-save { margin: 0 0 15px; }
+}

@@ -1,0 +1,120 @@
+/* journey: the dot-matrix map in the corner, and the full route it opens into.
+   Sizes come from journey.js (--jy-*), so its collision check and this layout agree. */
+.jy { position: fixed; inset: 0; z-index: 26; pointer-events: none; }
+.jy-map, .jy-label {
+  position: absolute; opacity: 0; visibility: hidden;
+  transition: opacity 240ms ease, transform 420ms var(--ease-out), visibility 0s linear 240ms;
+}
+.jy.is-on .jy-map, .jy.is-on .jy-label {
+  opacity: 1; visibility: visible;
+  transition: opacity 520ms ease, transform 760ms var(--ease-out), visibility 0s;
+}
+.jy-map { width: var(--jy-w); height: var(--jy-h); display: block; padding: 0; transform: translate3d(0, 10px, 0); }
+.jy.is-on .jy-map { transform: none; pointer-events: auto; }
+.jy-canvas { width: 100%; height: 100%; transition: transform 380ms cubic-bezier(0.25, 1.4, 0.4, 1); }
+@media (hover: hover) and (pointer: fine) {
+  .jy-map:hover .jy-canvas { transform: scale(1.04); }
+}
+.jy-map:active .jy-canvas { transform: scale(0.97); transition-duration: 120ms; }
+.jy-map:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+.jy-label {
+  width: max-content; max-width: var(--jy-lw); margin: 0;
+  font-size: 14px; font-stretch: 108%; font-weight: 520; line-height: 1.35; letter-spacing: 0.01em;
+  color: var(--ink-2); transform: translate3d(0, 6px, 0);
+  /* a hard cartographic halo (no blur) keeps the line legible over bright grains */
+  -webkit-text-stroke: 3px var(--night); paint-order: stroke fill;
+}
+.jy.is-on .jy-label { transform: none; transition-delay: 0s, 120ms, 0s; }
+.jy.is-quiet .jy-label { opacity: 0; visibility: hidden; transform: translate3d(0, 6px, 0); transition: opacity 240ms ease, transform 420ms var(--ease-out), visibility 0s linear 240ms; }
+.jy-line { display: block; }
+.jy-place { color: var(--ink); font-weight: 600; margin-right: 0.35em; }
+
+.jy[data-at="br"] .jy-map { right: var(--jy-e); bottom: var(--jy-mb); }
+.jy[data-at="br"] .jy-label { right: calc(var(--jy-e) + var(--jy-w) + var(--jy-gap)); bottom: var(--jy-mb); text-align: right; }
+.jy[data-at="bl"] .jy-map { left: var(--jy-m); bottom: var(--jy-e); }
+.jy[data-at="bl"] .jy-label { left: calc(var(--jy-m) + var(--jy-w) + var(--jy-gap)); bottom: var(--jy-e); text-align: left; }
+.jy[data-at="bc"] .jy-map { right: calc(var(--jy-e) + var(--jy-heap) + var(--jy-gap)); bottom: var(--jy-e); }
+.jy[data-at="bc"] .jy-label { right: calc(var(--jy-e) + var(--jy-heap) + var(--jy-gap) * 2 + var(--jy-w)); bottom: var(--jy-e); text-align: right; }
+.jy[data-at="tr"] .jy-map { right: var(--jy-e); top: var(--jy-top); }
+.jy[data-at="tr"] .jy-label { right: var(--jy-e); top: calc(var(--jy-top) + var(--jy-h) + 8px); text-align: right; }
+@media (max-width: 599px) {
+  .jy-label { font-size: 13px; line-height: 1.3; }
+  .jy-place { display: block; margin-right: 0; }
+}
+
+/* full route: opaque, so the map isn't fighting the chapter underneath */
+.jy-full { background: var(--night); }
+.jy-full .jy-inner { min-height: 100%; padding: 0 var(--m) var(--m); display: flex; flex-direction: column; }
+.jy-top { height: var(--nav-h); flex: none; display: flex; justify-content: flex-end; align-items: center; gap: 22px; }
+.jy-body {
+  flex: 1; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gut);
+  align-items: start; padding-bottom: 8px;
+}
+.jy-big {
+  grid-column: 1 / 8; justify-self: center; position: sticky; top: calc(var(--nav-h) - 8px);
+  width: min(100%, calc((100svh - var(--nav-h) - 40px) * 0.87));
+  transform-origin: 0 0; will-change: transform;
+}
+.jy-big canvas { width: 100%; height: 100%; display: block; }
+.jy-side { grid-column: 8 / 13; max-width: 520px; }
+.jy-title { font-size: var(--fs-lead); font-weight: 560; line-height: 1.22; letter-spacing: -0.01em; }
+.jy-sub { margin-top: 10px; color: var(--ink-2); max-width: 44ch; }
+.jy-stops { margin-top: 22px; display: flex; flex-direction: column; }
+.jy-stop {
+  position: relative; display: block; width: 100%; text-align: left; padding: 9px 0 9px 22px; cursor: pointer;
+  transition: transform 260ms var(--ease-out);
+}
+.jy-sp {
+  display: inline; font-size: 18px; font-weight: 540; font-stretch: 104%; line-height: 1.3; color: var(--ink);
+  background: radial-gradient(circle, currentColor 0.9px, transparent 1.3px) repeat-x 0 100% / 5px 0;
+  padding-bottom: 3px; transition: background-size 180ms var(--ease-out), color 180ms ease;
+}
+.jy-sl { display: block; margin-top: 3px; font-size: 15px; line-height: 1.4; color: var(--ink-2); max-width: 52ch; }
+.jy-dot {
+  position: absolute; left: 3px; top: 17px; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sodium); opacity: 0.85; transform: scale(0.72);
+  transition: transform 300ms var(--ease-out), opacity 300ms ease, background-color 300ms ease;
+}
+.jy-stop.is-ahead .jy-sp { color: var(--ink-2); }
+.jy-stop.is-ahead .jy-dot { background: none; border: 1px solid var(--ink-3); opacity: 1; }
+.jy-stop.is-here .jy-dot { transform: scale(1.15); opacity: 1; }
+.jy-stop.is-here .jy-sp { color: var(--ink); }
+.jy-stop:focus-visible { outline-offset: 2px; }
+.jy-stop.is-hot .jy-sp, .jy-stop:focus-visible .jy-sp { background-size: 5px 3px; color: var(--ink); }
+@media (hover: hover) and (pointer: fine) {
+  .jy-stop:hover { transform: translate3d(4px, 0, 0); }
+  .jy-stop:hover .jy-sp { background-size: 5px 3px; color: var(--ink); }
+}
+/* stops rise in one after another as the panel opens */
+.jy-full .jy-stops li, .jy-full .jy-title, .jy-full .jy-sub { opacity: 0; transform: translate3d(0, 14px, 0); }
+.jy-full.is-open .jy-stops li, .jy-full.is-open .jy-title, .jy-full.is-open .jy-sub {
+  opacity: 1; transform: none;
+  transition: opacity 480ms var(--ease-out) calc(160ms + var(--i, 0) * 45ms), transform 620ms var(--ease-out) calc(160ms + var(--i, 0) * 45ms);
+}
+.jy-full .jy-title { --i: -2; }
+.jy-full .jy-sub { --i: -1; }
+.jy-full.is-closing .jy-stops li, .jy-full.is-closing .jy-title, .jy-full.is-closing .jy-sub { opacity: 1; transform: none; transition: none; }
+
+@media (max-width: 999px) {
+  .jy-big { grid-column: 1 / 5; }
+  .jy-side { grid-column: 5 / 9; }
+  .jy-sp { font-size: 17px; }
+  .jy-sl { font-size: 14px; }
+  .jy-stop { padding-top: 7px; padding-bottom: 7px; }
+  .jy-dot { top: 15px; }
+}
+@media (max-width: 599px) {
+  .jy-body { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .jy-big { grid-column: 1; width: min(100%, calc(46svh * 0.87)); margin-top: 4px; position: relative; top: auto; }
+  .jy-side { grid-column: 1; margin-top: 18px; }
+  .jy-top { position: sticky; top: 0; z-index: 2; background: var(--night); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .jy-map, .jy-label, .jy.is-on .jy-map, .jy.is-on .jy-label { transform: none; transition: opacity 200ms ease, visibility 0s linear 200ms; }
+  .jy.is-on .jy-map, .jy.is-on .jy-label { transition: opacity 200ms ease, visibility 0s; }
+  .jy-full .jy-stops li, .jy-full .jy-title, .jy-full .jy-sub { transform: none !important; }
+  .jy-canvas, .jy-stop { transition: none; }
+}
+
+.jy-credit { margin-top: 18px; color: var(--ink-3); }

@@ -1,0 +1,215 @@
+/* the real-time world, and the phone's story beats */
+.w3-canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100lvh; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 900ms ease; background: #030408; }
+html.w3-live .w3-canvas { opacity: 1; }
+html.w3 .grains { mix-blend-mode: screen; }
+/* photographs live in the 3D scenes; the page keeps their descriptions */
+html.w3 .chapter:not(#receipts) .photo, html.w3 .form-slot, html.w3 .reveal-hint { visibility: hidden !important; pointer-events: none !important; }
+html.w3 .photo-city::after { display: none; }
+html.w3 .heap-btn { background: transparent; }
+/* wide screens: text always wins against the scene */
+@media (min-width: 1000px) {
+  html.w3 .chapter .block, html.w3 .intro-text, html.w3 .entry, html.w3 .now-list, html.w3 .by-body, html.w3 .od-text, html.w3 .rz-card { text-shadow: 0 0 22px rgba(3,4,8,.9), 0 0 6px rgba(3,4,8,.6); }
+}
+
+/* ---------- phone and tablet: beats ---------- */
+html.cine .cine-off, html.cine .heap, html.cine .corner { display: none !important; }
+/* the stage is as tall as the screen with the browser bar showing; when the bar folds away the words and the veil
+   follow the real bottom edge down (dvh), so nothing floats and the picture never shows a seam */
+html.cine { --bar: 0px; --foot: calc(26px + env(safe-area-inset-bottom, 0px)); }
+@supports (height: 100dvh) { html.cine { --bar: calc(100dvh - 100svh); --foot: calc(26px + env(safe-area-inset-bottom, 0px) - var(--bar)); } }
+html.cine .stage { overflow: visible; overflow-x: clip; }
+html.cine .stage::after { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100svh - 100lvh); height: 66%; z-index: 0; pointer-events: none; opacity: 0; transition: opacity 500ms ease;
+  background: linear-gradient(to top, rgba(3,4,8,.92) 0%, rgba(3,4,8,.74) 34%, rgba(3,4,8,.3) 70%, rgba(3,4,8,0) 100%); }
+html.cine .chapter.is-on:not(#hero):not(#portrait):not(#contact):not(#receipts) .stage::after { opacity: 1; }
+html.cine #receipts .stage::after { height: 44%; } html.cine #receipts.is-on .stage::after { opacity: 1; }
+html.cine .stage > * { z-index: 1; }
+.beats { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.beat { position: absolute; left: var(--m); right: var(--m); bottom: var(--foot); opacity: 0; pointer-events: none; transform-origin: 50% -34svh; }
+.beat.is-live { pointer-events: auto; will-change: transform, opacity; } /* a waiting beat is only transparent: screen readers and the keyboard still find it */
+.beat .bw { transition: none; }
+.beat-p { font-size: clamp(23px, 6.5vw, 34px); line-height: 1.2; font-weight: 470; letter-spacing: -0.015em; text-wrap: pretty; max-width: 24ch; color: var(--ink); }
+.beat-p.is-long { font-size: clamp(18px, 4.9vw, 25px); line-height: 1.32; font-weight: 430; letter-spacing: -0.008em; max-width: 34ch; margin-top: 12px; }
+.beat-h { font-size: clamp(27px, 7.6vw, 44px); line-height: 1.02; font-stretch: 84%; font-weight: 740; letter-spacing: -0.015em; text-wrap: balance; }
+.beat-r { color: var(--sodium); margin-top: 8px; }
+.beat .facts { display: flex !important; flex-direction: row !important; flex-wrap: wrap; gap: 18px 26px; margin: 0; }
+.beat .facts > div { display: flex; flex-direction: column-reverse !important; gap: 4px !important; }
+.beat .facts dd { font-size: clamp(38px, 11.4vw, 72px) !important; line-height: 0.95; font-stretch: 100%; font-weight: 300; letter-spacing: -0.04em; margin: 0; }
+.beat .facts dt { min-width: 0 !important; max-width: 13ch; }
+.beat .facts-wrap { margin: 0; } .beat .aside, .beat .nolink { margin-top: 14px; } .beat .cta { margin-top: 18px; }
+.beat-p + .facts-wrap { margin-top: 14px; }
+.beat .ledger-wrap { margin: 0; max-width: none; } .beat .ledger-more { display: none; }
+.beat-list { display: grid; gap: 18px; } .beat-list .lead { font-size: clamp(25px, 7vw, 38px); line-height: 1.06; font-stretch: 86%; font-weight: 700; color: var(--ink) !important; } .beat-list .body { margin-top: 5px; font-size: clamp(16px, 4.3vw, 21px); color: var(--ink-2) !important; line-height: 1.4; }
+/* title card: large in the middle, docks to the top */
+html.cine .beat-title { grid-area: auto !important; position: absolute !important; left: var(--m); right: var(--m); top: calc(var(--nav-h) + 6px); margin: 0 !important; opacity: 0; transform-origin: 0 0; --dock: 0; pointer-events: none;
+  transform: translate3d(0, calc((1 - var(--dock)) * 36svh), 0) scale(calc((1 + (1 - var(--dock)) * var(--grow, .5)) * var(--land, 1))); }
+html.cine .beat-title .display { font-size: clamp(50px, 14.6vw, 120px); line-height: 0.86; text-wrap: balance; opacity: 1 !important; transform: none !important; }
+html.cine .beat-title .lead { max-width: calc((100vw - 2 * var(--m)) / (1 + var(--grow, .5))); margin-top: 10px; font-size: clamp(15px, 4.2vw, 24px); }
+html.cine .rz-card { bottom: var(--foot) !important; }
+html.cine .cine-ghost { opacity: 0; }
+html.cine .photo.rz-photo img.ht { display: none; } html.cine .photo.rz-photo img:not(.ht) { opacity: 1 !important; -webkit-mask-image: none !important; mask-image: none !important; }
+html.cine .ct-mail { display: none; } html.cine .sand-cue { display: none; }
+html.cine #touch-hint.is-done { opacity: 0 !important; transition: opacity 900ms ease !important; }
+.ride { position: fixed; left: 0; right: 0; top: env(safe-area-inset-top, 0px); height: 2px; z-index: 40; pointer-events: none; background: var(--sodium); opacity: .85; transform: scaleX(0); transform-origin: 0 50%; will-change: transform; }
+html:has(.overlay.is-open) .ride { opacity: 0; }
+html.cine .nav::before { height: 84px; opacity: .55; }
+
+/* ---------- phone ----------
+   One voice for everything that moves with the picture: Mona Sans pulled in narrow and heavy, set large, on an even rag. */
+html.cine:not(.pad) { --edge: rgba(3,4,8,.55); }
+/* the veil carries on half a screen below the stage, so its end never rises into the picture while a stage slides off */
+html.cine:not(.pad) .stage::after { bottom: calc(50svh - 100lvh); height: 116svh; background: linear-gradient(to top, rgba(3,4,8,.95) 0%, rgba(3,4,8,.95) 43%, rgba(3,4,8,.86) 58%, rgba(3,4,8,.58) 73%, rgba(3,4,8,.2) 88%, rgba(3,4,8,0) 100%); }
+html.cine:not(.pad) .beat-p { font-size: clamp(27px, 8.3vw, 42px); line-height: 1.05; font-stretch: 86%; font-weight: 620; letter-spacing: -0.018em; max-width: none; text-wrap: balance; text-shadow: 0 0 18px var(--edge); }
+html.cine:not(.pad) .beat-p.is-long { font-size: clamp(18px, 5.3vw, 26px); line-height: 1.26; font-stretch: 97%; font-weight: 480; letter-spacing: -0.01em; margin-top: 12px; text-wrap: pretty; }
+html.cine:not(.pad) .beat-h { font-size: clamp(34px, 10.4vw, 56px); line-height: .94; font-stretch: 76%; font-weight: 780; letter-spacing: -0.012em; }
+html.cine:not(.pad) .beat-name .beat-h { font-size: clamp(60px, 21.5vw, 120px); line-height: .86; white-space: nowrap; }
+html.cine:not(.pad) .beat-r { font-size: 17px; font-weight: 600; margin-top: 10px; }
+
+/* title cards: as wide as the screen on landing, a small lockup once docked */
+html.cine:not(.pad) .beat-title { display: block; top: calc(var(--nav-h) + 4px); --dock-w: .094; transform: translate3d(0, calc((1 - var(--dock)) * (var(--drop, 300px) + var(--bar))), 0) scale(calc((1 - (1 - var(--k, .3)) * var(--dock)) * var(--land, 1))); }
+html.cine:not(.pad) .beat-title.is-live { will-change: transform, opacity; }
+html.cine:not(.pad) .beat-title .display { font-size: var(--card, 100px); line-height: .84; letter-spacing: -0.018em; white-space: nowrap; margin-left: -0.03em; padding-bottom: .1em; }
+html.cine:not(.pad) .beat-title .tl { display: inline-block; } html.cine:not(.pad) .lines-2 .tl, html.cine:not(.pad) .lines-3 .tl { display: table; }
+html.cine:not(.pad) .beat-title .lead { margin-top: 8px; max-width: 20ch; font-size: clamp(21px, 6.2vw, 32px); line-height: 1.1; font-stretch: 92%; font-weight: 560; letter-spacing: -0.012em; text-wrap: balance; text-shadow: 0 0 18px var(--edge); }
+
+/* figures: the first one is the headline, the others stand under it. They fall in light and wide and set heavy and tight */
+html.cine:not(.pad) .beat .facts { display: grid !important; grid-template-columns: auto 1fr; gap: 20px 30px; align-items: start; }
+html.cine:not(.pad) .beat .facts > div { flex-direction: column !important; gap: 8px !important; transform-origin: 0 100%; }
+html.cine:not(.pad) .beat .facts .is-big { grid-column: 1 / -1; order: -1; }
+html.cine:not(.pad) .beat .facts dt { font-size: 16px; line-height: 1.2; font-weight: 560; color: var(--ink); max-width: none; }
+html.cine:not(.pad) .beat .facts dd { font-size: clamp(48px, 15.4vw, 84px) !important; line-height: .8; font-stretch: 118%; font-weight: 260; letter-spacing: .01em; padding-top: .06em; white-space: nowrap; contain: layout; transition: font-stretch 620ms cubic-bezier(.2,1.25,.3,1), font-weight 620ms cubic-bezier(.2,.9,.3,1), letter-spacing 620ms cubic-bezier(.2,.9,.3,1); }
+html.cine:not(.pad) .beat .facts .is-big dt { font-size: 21px; font-stretch: 92%; font-weight: 620; }
+html.cine:not(.pad) .beat .facts .is-big dd { font-size: clamp(120px, 44vw, 230px) !important; }
+@media (max-aspect-ratio: 1/1) { html.cine:not(.pad) #tier .beat .facts .is-big dd { font-size: clamp(104px, 36.5vw, 200px) !important; padding-bottom: .1em; } } /* six characters, and a comma that hangs */
+html.cine:not(.pad) .beat .facts .is-in dd { font-stretch: 76%; font-weight: 780; letter-spacing: -0.03em; }
+html.cine:not(.pad) .beat .aside { margin-top: 18px; font-size: 16px; line-height: 1.35; color: var(--ink); } html.cine:not(.pad) .beat .nolink { margin-top: 2px; font-size: 16px; color: var(--ink-2); }
+html.cine:not(.pad) .beat .cta { margin-top: 20px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+html.cine:not(.pad) .beat .btn { height: 50px; padding: 0 22px; font-size: 16px; }
+html.cine:not(.pad) #column-seven .beat .aside a { display: inline-block; padding: 12px 0; margin: -4px 0 -12px; background-position: 0 calc(100% - 7px); max-width: 13.6em; font-size: 16px; }
+
+/* Hisaab: a working calculator under the thumb */
+html.cine:not(.pad) .beat-tall::before { content: ""; position: absolute; z-index: -1; left: calc(-1 * var(--m)); right: calc(-1 * var(--m)); top: -90px; bottom: calc(-1 * var(--foot) - 90px); background: linear-gradient(to bottom, rgba(3,4,8,0) 0, rgba(3,4,8,.72) 84px, rgba(3,4,8,.82) 60%, rgba(3,4,8,.9) 100%); pointer-events: none; }
+html.cine:not(.pad) .ledger-cap { font-size: 16px; margin-bottom: 6px; color: var(--ink-2); }
+html.cine:not(.pad) .ledger dt, html.cine:not(.pad) .ledger dd:not(.hl-note) { padding-top: 9px; padding-bottom: 9px; font-size: 17px; }
+html.cine:not(.pad) .ledger .total dt { font-size: 19px; font-weight: 600; } html.cine:not(.pad) .ledger .total dd { font-size: clamp(36px, 11.4vw, 56px); font-stretch: 84%; font-weight: 720; letter-spacing: -0.02em; }
+html.cine:not(.pad) .hl-pkg { margin-bottom: 4px; } html.cine:not(.pad) .hl-pkg-l { font-size: 17px; color: var(--ink); } html.cine:not(.pad) .hl-pkg-v { font-size: 22px; font-weight: 600; }
+html.cine:not(.pad) .hl-ruler { height: 48px; margin-top: 0; padding-top: 10px; } html.cine:not(.pad) .hl-tape { top: 10px; } html.cine:not(.pad) .hl-needle { top: 6px; height: 21px; width: 3px; margin-left: -1.5px; }
+html.cine:not(.pad) .hl-x::after { inset: -13px -12px; } html.cine:not(.pad) .hl-sel { top: -12px; height: calc(100% + 24px); } html.cine:not(.pad) .hl-reset::after { inset: -14px -12px; }
+html.cine:not(.pad) .beat-tall .cta { margin-top: 12px; flex-wrap: nowrap; } html.cine:not(.pad) .beat-tall .cta .btn { flex: none; }
+
+/* lists */
+html.cine:not(.pad) .beat-list { gap: 20px; } html.cine:not(.pad) .beat-list .lead { font-size: clamp(30px, 9.2vw, 50px); line-height: .96; font-stretch: 78%; font-weight: 760; text-wrap: balance; } html.cine:not(.pad) .beat-list .body { margin-top: 7px; font-size: 17px; line-height: 1.32; font-weight: 460; color: var(--ink) !important; text-wrap: balance; }
+
+/* receipts: the figure stands in the scene in metal; the card is its caption */
+html.cine:not(.pad) #receipts .stage { display: block; }
+html.cine:not(.pad) .rc-head { position: absolute; left: var(--m); top: calc(var(--nav-h) + 4px); } html.cine:not(.pad) .rc-head .display { font-size: 9.4vw; }
+html.cine:not(.pad) .rz { position: absolute; inset: 0 var(--m); }
+html.cine:not(.pad) .rz-card { padding: 0; transform-origin: 50% -34svh; }
+html.cine:not(.pad) .rz-card .rz-fig, html.cine:not(.pad) .rz-card.has-photo .rz-fig { font-size: clamp(40px, 12.4vw, 72px); line-height: .9; font-stretch: 76%; font-weight: 780; letter-spacing: -0.02em; white-space: nowrap; }
+html.cine:not(.pad) .rz-card .rz-name { font-size: clamp(20px, 5.9vw, 29px); line-height: 1.1; font-stretch: 90%; font-weight: 600; margin-top: 8px; text-wrap: balance; }
+html.cine:not(.pad) .rz-card .rz-line { font-size: 16.5px; line-height: 1.34; margin-top: 8px; text-wrap: pretty; }
+html.cine:not(.pad) .rz-card.has-photo { padding-right: 112px; }
+html.cine:not(.pad) .rz-card.has-photo .rz-photo { position: absolute; right: 0; bottom: 0; width: 96px; margin: 0; } html.cine:not(.pad) .rz-photo .caption { display: none; } html.cine:not(.pad) .rz-photo .photo-box { aspect-ratio: 4 / 5; }
+html.cine .after > .rc-all { height: 62svh; overflow: hidden; margin-bottom: 0 !important; }
+html.cine:not(.pad) .rcp { --rcp-w: min(336px, calc(100vw - 2 * var(--m))) !important; } html.cine:not(.pad) .rcp-slot { margin: 0 calc(-.6 * var(--m)); } html.cine:not(.pad) .rcp[data-mode="hold"] { left: calc(50% - var(--rcp-w) / 2); }
+
+/* beyond: what's next, and two ways to act on it */
+html.cine:not(.pad) .by-facts { margin: 0; gap: 14px; } html.cine:not(.pad) .by-facts dt { font-size: 16px; color: var(--ink); font-weight: 560; } html.cine:not(.pad) .by-facts dd { font-size: clamp(22px, 6.6vw, 32px); line-height: 1.08; font-stretch: 86%; font-weight: 640; letter-spacing: -0.012em; margin-top: 3px; text-wrap: balance; }
+html.cine:not(.pad) .by-cta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 20px; } html.cine:not(.pad) .by-cta .btn { height: 54px; }
+
+/* hero: his name in sand over the dunes, one line, four links */
+html.cine:not(.pad) #hero .stage { display: block; padding: 0; }
+html.cine:not(.pad) #hero .name { position: absolute; left: var(--m); right: var(--m); top: 15svh; bottom: auto; width: auto; }
+html.cine .hero-copy, html.cine #touch-hint, html.cine .sand-cue { transform-origin: 50% -34svh; }
+html.cine:not(.pad) .hero-copy { position: absolute; left: var(--m); right: var(--m); width: auto; top: auto; bottom: calc(var(--foot) + 46px); margin: 0; }
+html.cine:not(.pad) .hero-copy .lead { font-size: clamp(26px, 7.7vw, 40px); line-height: 1.05; font-stretch: 86%; font-weight: 620; letter-spacing: -0.018em; text-wrap: balance; text-shadow: 0 0 20px rgba(3,4,8,.5); }
+html.cine:not(.pad) #hero .links { gap: 0 clamp(14px, 5.4vw, 24px); margin-top: 8px; } html.cine:not(.pad) #hero .links a { display: inline-block; font-size: 16px; padding: 14px 0; margin: 0; background-position: 0 calc(100% - 9px); } html.cine:not(.pad) #hero .addr { display: none; }
+html.cine:not(.pad) #hero .hint { position: absolute; left: var(--m); right: auto; bottom: calc(var(--foot) + 2px); margin: 0; font-size: 16px; color: var(--ink); text-align: left; max-width: none; }
+html.cine:not(.pad) #hero .stage::after { height: 118svh; background: linear-gradient(to top, rgba(3,4,8,.8) 0%, rgba(3,4,8,.8) 43%, rgba(3,4,8,.6) 64%, rgba(3,4,8,.2) 87%, rgba(3,4,8,0) 100%); } html.cine:not(.pad) #hero.is-on .stage::after { opacity: 1; }
+/* a trickle of sand leaves the bottom edge: that way is down */
+html.cine:not(.pad) .sand-cue { display: block; position: absolute; right: calc(var(--m) + 6px); bottom: calc(-1 * var(--bar)); width: 6px; height: 78px; -webkit-mask-image: linear-gradient(to bottom, transparent, #000 30%); mask-image: linear-gradient(to bottom, transparent, #000 30%); overflow: hidden; }
+.sand-cue i { position: absolute; left: 2px; top: -3px; width: 2px; height: 2px; border-radius: 50%; background: #ffe2bd; animation: sand-fall 1.5s cubic-bezier(.5,0,.9,.6) infinite; }
+.sand-cue i:nth-child(2) { animation-delay: -.17s; left: 3px; } .sand-cue i:nth-child(3) { animation-delay: -.33s; left: 1px; } .sand-cue i:nth-child(4) { animation-delay: -.5s; width: 3px; height: 3px; } .sand-cue i:nth-child(5) { animation-delay: -.66s; left: 3px; } .sand-cue i:nth-child(6) { animation-delay: -.83s; left: 1px; } .sand-cue i:nth-child(7) { animation-delay: -1s; } .sand-cue i:nth-child(8) { animation-delay: -1.16s; left: 3px; width: 3px; height: 3px; } .sand-cue i:nth-child(9) { animation-delay: -1.33s; left: 1px; }
+@keyframes sand-fall { from { transform: translate3d(0,0,0); } to { transform: translate3d(0,82px,0); } }
+#hero:not(.is-on) .sand-cue i { animation-play-state: paused; }
+
+/* hello again */
+html.cine:not(.pad) #portrait .stage { display: block; } html.cine:not(.pad) #portrait.is-on .stage::after { opacity: 1; height: 94svh; }
+html.cine:not(.pad) .photo-face { position: absolute; left: 50%; translate: -50% 0; bottom: 17svh; height: 72svh; margin: 0; }
+html.cine:not(.pad) .pt-text { position: absolute; left: var(--m); right: var(--m); bottom: var(--foot); margin: 0; }
+html.cine:not(.pad) .pt-text .lead { font-size: min(18.6vw, 20svh); line-height: .86; font-stretch: 76%; font-weight: 780; letter-spacing: -0.018em; white-space: nowrap; margin-left: -.02em; } html.cine:not(.pad) .pt-text .small { font-size: 17px; margin-top: 12px; color: var(--ink); }
+
+/* contact: the ask, the address, one red button, over the sunrise */
+html.cine:not(.pad) #contact .stage { display: block; }
+html.cine:not(.pad) #contact .stage::after { top: -40svh; bottom: auto; height: 100svh; background: linear-gradient(to bottom, rgba(12,5,10,.62) 0%, rgba(12,5,10,.62) 40%, rgba(12,5,10,.46) 71%, rgba(12,5,10,.26) 87%, rgba(12,5,10,0) 100%); } html.cine:not(.pad) #contact.is-on .stage::after { opacity: 1; }
+html.cine:not(.pad) .contact-block { position: absolute; left: var(--m); right: var(--m); top: calc(var(--nav-h) + 6px); bottom: calc(var(--foot) - 12px); display: flex; flex-direction: column; }
+html.cine:not(.pad) #contact .stage::before { top: auto; bottom: calc(100svh - 100lvh); height: 150px; background: linear-gradient(to top, rgba(20,8,8,.72) 0%, rgba(20,8,8,.4) 55%, rgba(20,8,8,0) 100%); box-shadow: 0 150px 0 rgba(20,8,8,.72); /* the bounce at the end of the page shows no edge */ }
+html.cine:not(.pad) #contact .gravity-line, html.cine:not(.pad) .contact-side { display: none; }
+html.cine:not(.pad) .contact-block .lead { margin: 0; max-width: none; } .ct-ask, .ct-big { display: inline; }
+html.cine:not(.pad) .ct-ask { display: block; font-size: clamp(20px, 5.7vw, 28px); line-height: 1.12; font-stretch: 90%; font-weight: 600; text-wrap: balance; }
+html.cine:not(.pad) .ct-big { display: block; font-size: min(18.4vw, 17svh); line-height: .86; font-stretch: 76%; font-weight: 780; letter-spacing: -0.018em; margin: 8px 0 0 -.02em; white-space: nowrap; }
+html.cine:not(.pad) .email { margin-top: 14px; font-size: min(8.3vw, 40px); font-stretch: 92%; font-weight: 600; white-space: nowrap; } html.cine:not(.pad) .email a { display: inline-block; padding: 10px 0 12px; background-position: 0 calc(100% - 5px); }
+html.cine:not(.pad) .contact-actions { display: grid; grid-template-columns: repeat(3, auto) 1fr; gap: 6px 24px; margin-top: 10px; align-items: center; }
+html.cine:not(.pad) .contact-actions .ct-mail, html.cine:not(.pad) .contact-actions #copy-email { display: inline-flex; height: 56px; padding: 0 12px; font-size: 18px; } html.cine:not(.pad) .contact-actions { flex: 1; grid-template-columns: repeat(6, 1fr); grid-template-rows: auto 1fr; gap: 6px 10px; }
+html.cine:not(.pad) .contact-actions .ct-mail { grid-column: span 3; } html.cine:not(.pad) .contact-actions #copy-email { grid-column: span 3; background: var(--ink); }
+html.cine:not(.pad) .contact-actions .dots { grid-column: span 2; justify-self: start; align-self: end; font-size: 17px; padding: 13px 0; margin: 0; background-position: 0 calc(100% - 8px); }
+html.cine:not(.pad) .toast { position: absolute; margin: 0; }
+html.cine:not(.pad) .pile-ui { bottom: calc(27svh); flex-direction: row; justify-content: flex-start; align-items: center; gap: 16px; } html.cine:not(.pad) .pile-ui .btn { width: auto; } html.cine:not(.pad) .pile-prompt, html.cine:not(.pad) .rebuilt-line { font-size: 16px; color: var(--ink); }
+
+/* nav */
+html.cine:not(.pad) .nav-menu, html.cine:not(.pad) .nav-home { height: 44px; line-height: 44px; padding: 0; } html.cine:not(.pad) .nav-menu { padding: 0 0 0 14px; }
+html.cine:not(.pad) .nav-home { flex: 0 1 auto; min-width: 44px; overflow: hidden; text-overflow: ellipsis; }
+/* the shade behind the nav belongs to the stage, under the docked chapter name, so the name keeps its white */
+html.cine:not(.pad) .nav::before { display: none; }
+html.cine:not(.pad) .stage::before { content: ""; position: absolute; left: 0; right: 0; top: -200px; height: 370px; z-index: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(3,4,8,.66) 0%, rgba(3,4,8,.66) 54%, rgba(3,4,8,.44) 77%, rgba(3,4,8,0) 100%); opacity: 0; transition: opacity 500ms ease; }
+html.cine:not(.pad) .chapter.is-on .stage::before { opacity: 1; }
+@media (min-width: 600px) { html.cine:not(.pad) .nav-menu { display: none; } }
+
+/* phone on its side: words keep to the left, the picture keeps the right */
+@media (min-aspect-ratio: 1/1) and (max-height: 499px) {
+  html.cine:not(.pad) { --m: 32px; --nav-h: 48px; }
+  html.cine:not(.pad) .nav, html.cine:not(.pad) .stage { padding-left: max(var(--m), env(safe-area-inset-left)); padding-right: max(var(--m), env(safe-area-inset-right)); }
+  html.cine:not(.pad) .stage::after, html.cine:not(.pad) #hero .stage::after, html.cine:not(.pad) #portrait.is-on .stage::after { bottom: 0; height: 100%; background: linear-gradient(to right, rgba(3,4,8,.9) 0%, rgba(3,4,8,.72) 38%, rgba(3,4,8,0) 74%); }
+  html.cine:not(.pad) { --foot: calc(20px + env(safe-area-inset-bottom, 0px) - var(--bar)); }
+  html.cine:not(.pad) .beat { left: max(var(--m), env(safe-area-inset-left)); right: auto; width: 48vw; }
+  html.cine:not(.pad) .beat-p { font-size: clamp(22px, 3.5vw, 31px); } html.cine:not(.pad) .beat-p.is-long { font-size: 17px; margin-top: 8px; } html.cine:not(.pad) .beat-h { font-size: 34px; } html.cine:not(.pad) .beat-name .beat-h { font-size: 72px; }
+  html.cine:not(.pad) .beat-title { left: max(var(--m), env(safe-area-inset-left)); --dock-w: .042; --card-h: .56; --card-w: .62; --foot-in: 20; } html.cine:not(.pad) .beat-title .lead { font-size: 22px; max-width: none; }
+  html.cine:not(.pad) .lines-2 .tl, html.cine:not(.pad) .lines-3 .tl { display: inline-block; }
+  html.cine:not(.pad) .beat .facts .is-big dd { font-size: 116px !important; } html.cine:not(.pad) .beat .facts dd { font-size: 50px !important; } html.cine:not(.pad) .beat .facts { grid-template-columns: repeat(3, auto); justify-content: start; gap: 10px 26px; } html.cine:not(.pad) .beat .facts .is-big { grid-column: auto; } html.cine:not(.pad) .beat .aside { margin-top: 10px; } html.cine:not(.pad) .beat .cta { margin-top: 12px; }
+  html.cine:not(.pad) .beat:has(.facts), html.cine:not(.pad) .beat.beat-tall { width: auto; right: max(var(--m), env(safe-area-inset-right)); } html.cine:not(.pad) .beat .facts dt { white-space: nowrap; }
+  html.cine:not(.pad) .beat-tall .ledger-wrap { display: grid; grid-template-columns: 1fr 1.15fr; column-gap: 44px; align-items: end; } html.cine:not(.pad) .beat-tall .hl-pkg { grid-column: 1; grid-row: 1; } html.cine:not(.pad) .beat-tall .cta { grid-column: 1; grid-row: 2; } html.cine:not(.pad) .beat-tall .ledger { grid-column: 2; grid-row: 1 / 3; }
+  html.cine:not(.pad) .beat .facts { align-items: end; } html.cine:not(.pad) .rcp { scale: .5; transform-origin: 50% 0; }
+  html.cine:not(.pad) .ledger dt, html.cine:not(.pad) .ledger dd:not(.hl-note) { padding-top: 3px; padding-bottom: 3px; font-size: 16px; } html.cine:not(.pad) .ledger .total dd { font-size: 28px; } html.cine:not(.pad) .ledger-cap { display: none; } html.cine:not(.pad) .hl-ruler { height: 44px; } html.cine:not(.pad) .beat-tall .cta { margin-top: 6px; } html.cine:not(.pad) .beat-tall .btn { height: 44px; } html.cine:not(.pad) .beat-tall::before { left: -60px; right: -60px; }
+  html.cine:not(.pad) .rc-head .display { font-size: 4.2vw; } html.cine:not(.pad) .rz { right: 46vw; } html.cine:not(.pad) .rz-card .rz-fig, html.cine:not(.pad) .rz-card.has-photo .rz-fig { font-size: 50px; } html.cine:not(.pad) .rz-card .rz-name { font-size: 20px; }
+  html.cine:not(.pad) .by-facts dd { font-size: 21px; } html.cine:not(.pad) .beat-list .lead { font-size: 30px; }
+  html.cine:not(.pad) #hero .name { top: 17svh; font-size: min(17.5vw, 37svh, var(--name-fit, 9999px)); } html.cine:not(.pad) #hero .name .name-line { display: inline-block; } html.cine:not(.pad) .hero-copy { bottom: calc(var(--foot) + 24px); } html.cine:not(.pad) .hero-copy .lead { font-size: 23px; max-width: 26ch; } html.cine:not(.pad) #hero .hint { left: auto; right: calc(var(--m) + 34px); }
+  html.cine:not(.pad) .photo-face { left: auto; right: 10vw; translate: none; bottom: 0; height: 86svh; } html.cine:not(.pad) .pt-text .lead { font-size: 90px; }
+  html.cine:not(.pad) .contact-block { right: auto; width: 50vw; top: calc(var(--nav-h) + 2px); } html.cine:not(.pad) .ct-ask { font-size: 18px; white-space: nowrap; } html.cine:not(.pad) .ct-big { font-size: 66px; margin-top: 4px; } html.cine:not(.pad) .email { font-size: 28px; margin-top: 2px; } html.cine:not(.pad) .contact-actions { margin-top: 6px; gap: 2px 10px; } html.cine:not(.pad) .contact-actions .ct-mail, html.cine:not(.pad) .contact-actions #copy-email { height: 48px; } html.cine:not(.pad) .signoff { left: 74%; } html.cine:not(.pad) .pile-ui { left: 56vw; right: auto; bottom: 40svh; }
+}
+/* the name on the opening is stone (js/w3/name3d.js); the h1 stays for readers, search and copy */
+html.w3 #hero #name { position: absolute; left: 0; top: 0; right: auto; bottom: auto; width: 1px; height: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; font-size: 16px; -webkit-mask-image: none; mask-image: none; pointer-events: none; }
+/* the caption shade of Receipts belongs to the screen, not to the sheet that scrolls away, or its edge shows */
+html.cine .chapter.unshade .stage::after { opacity: 0 !important; transition-duration: 260ms; }
+/* the first receipt waits until the big title has docked */
+html.w3 #receipts .rz { opacity: 0; transition: opacity 240ms ease; } html.w3 #receipts.rc-open .rz { opacity: 1; }
+/* resume and menu are rooms of their own: solid black that also runs under the browser's floating bars, and the page behind is put away
+   once they stand, so no word of it can show through. It is back in the same frame the sheet starts to leave. */
+html.w3 .overlay { background: #050605; box-shadow: 0 160px 0 #050605, 0 -160px 0 #050605; }
+html.cine.has-overlay #main, html.cine.has-overlay .ride { visibility: hidden; transition: visibility 0s linear 440ms; }
+html.cine { -webkit-tap-highlight-color: transparent; }
+html.cine .dots:active { opacity: .6; }
+/* a long press on a picture opens the picture, not iOS's magnifier and selection handles. The address can still be selected */
+html.cine .stage { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } html.cine .stage .email { -webkit-user-select: text; user-select: text; -webkit-touch-callout: default; }
+@media (max-width: 599px) {
+  /* Close stays under the thumb for the whole resume; the sheet passes behind it */
+  html.cine .resume-col { padding-top: 0; padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  html.cine .resume-head { display: contents; }
+  html.cine .resume-controls { position: sticky; top: 0; z-index: 2; height: 76px; margin: 0 calc(-1 * var(--m)) -8px; padding: 0 var(--m) 20px; pointer-events: none; background: linear-gradient(to bottom, #050605 62%, rgba(5,6,5,0)); }
+  html.cine .overlay .close { min-width: 44px; height: 44px; padding: 0; font-size: 15px; text-align: right; pointer-events: auto; }
+  html.cine .resume-title-row { margin-top: 0; opacity: 0; transform: translateY(24px); } html.cine .overlay.is-open .resume-title-row { opacity: 1; transform: none; transition: opacity 420ms var(--ease-out), transform 420ms var(--ease-out); } html.cine .overlay.is-closing .resume-title-row { opacity: 1; transform: none; transition: none; }
+  html.cine .resume-title-row .display { font-size: 17vw; line-height: .86; letter-spacing: -0.018em; margin-left: -.03em; }
+  html.cine .r-h, html.cine .r-person { font-size: clamp(26px, 7.7vw, 40px); line-height: 1; font-stretch: 80%; font-weight: 740; letter-spacing: -0.012em; }
+  html.cine .r-id .dots { display: inline-block; padding: 9px 0 10px; background-position: 0 calc(100% - 5px); }
+  /* menu: the chapters in the same voice as their title cards */
+  html.cine .menu-links { margin: auto 0 0; padding-bottom: calc(34px + env(safe-area-inset-bottom, 0px)); gap: 0; } html.cine .menu-inner { min-height: 100%; }
+  html.cine .menu-links a { display: inline-block; padding: 7px 0 8px; background: none; font-size: min(17vw, 11.5svh); line-height: .92; font-stretch: 76%; font-weight: 780; letter-spacing: -0.018em; } html.cine .menu-links a:active { color: var(--sodium); }
+}

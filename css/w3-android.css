@@ -1,0 +1,25 @@
+/* Android only (js/main.js puts html.android on the page and loads this sheet). Looks belong to w3.css and w3-pad.css; this file only answers the browser. */
+
+/* the page is dark on purpose: no automatic dark theme may touch it. Pulling down at the top must not reload the ride, and the end of the page
+   must not stretch the picture. */
+html.android { color-scheme: dark; color-scheme: only dark; overscroll-behavior-y: none; }
+
+/* Chrome tells the page that its bar has folded only when the finger lifts, all 56 px at once. Anything tied to the moving edge would hop there,
+   so on Android the words keep their place on the small screen and the picture simply shows more of itself below them. */
+html.android.cine { --bar: 0px; }
+html.android.cine:not(.pad) { --foot: 26px; }
+@media (min-aspect-ratio: 1/1) and (max-height: 499px) { html.android.cine:not(.pad) { --foot: 20px; } }
+
+/* a tap on the picture is for the picture: words riding over it do not open the search sheet or a selection handle. The address stays selectable. */
+html.android.cine .stage { -webkit-user-select: none; user-select: none; }
+html.android.cine .stage .email, html.android.cine .stage .addr { -webkit-user-select: text; user-select: text; }
+
+/* no blue box on a tap; links answer in the lamp's own colour */
+html.android a, html.android button, html.android select, html.android summary { -webkit-tap-highlight-color: rgba(255, 158, 71, .16); }
+html.android .btn, html.android .nav button, html.android .nav a { -webkit-tap-highlight-color: transparent; }
+
+/* 360 px, the width most Android phones have: a narrower gutter keeps the EMI line of the Hisaab ledger on one line */
+@media (max-width: 374px) { html.android.cine:not(.pad) .ledger { column-gap: 8px; } }
+
+/* an opened foldable: the bar holds every link, so the word after the name would be cut in half */
+@media (min-width: 600px) and (max-width: 760px) { html.android .np-suf { display: none; } }

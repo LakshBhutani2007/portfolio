@@ -1,0 +1,27 @@
+/* the Sound button (js/w3/sound.js): the nav's own type, and three small bars that move with the score */
+.nav-sound {
+  display: inline-flex; align-items: center; gap: 8px; flex: none;
+  min-width: 44px; height: 44px; margin-left: auto; margin-right: 22px; padding: 0 10px;
+  font-size: 15px; font-weight: 520; font-stretch: 108%; letter-spacing: 0.01em; line-height: 1; white-space: nowrap;
+  color: var(--ink); touch-action: manipulation; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none;
+}
+.nav-sound > span { position: relative; top: 0; }
+.ns-lv { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; opacity: .55; transition: opacity 300ms ease; }
+.ns-lv b { display: block; width: 2px; height: 12px; background: currentColor; transform: scaleY(.14); transform-origin: 50% 100%; transition: transform 90ms linear; }
+.nav-sound.is-on .ns-lv { opacity: 1; color: var(--sodium); }
+.nav-sound:active > span { opacity: .7; }
+@media (hover: hover) and (pointer: fine) { .nav-sound:hover .ns-lv { opacity: 1; } }
+@media (max-width: 999px) { .nav-sound { margin-right: 12px; } }
+@media (max-width: 599px) { .nav-sound { font-weight: 600; margin-right: 0; padding: 0 8px; } .nav-sound > span { top: -1px; } }
+@media (prefers-reduced-motion: reduce) { .ns-lv b { transition: none; } }
+/* the page ends on the sunrise: no grain sign-off over it */
+html.w3 #signoff, html.w3 #pile-ui { display: none !important; }
+
+/* phones: the resume is one tap away the whole way down. Wider screens have it in the links */
+.nav-cv { display: none; }
+@media (max-width: 599px) {
+  .nav-cv { display: block; flex: none; height: 44px; line-height: 44px; padding: 0 8px; font-size: 15px; font-weight: 600; font-stretch: 108%; letter-spacing: 0.01em; white-space: nowrap; color: var(--ink); -webkit-tap-highlight-color: transparent; }
+  .nav-cv:active { opacity: .7; }
+  html.cine:not(.pad) .nav-menu { padding-left: 8px; }
+}
+@media (max-width: 599px) { .np-suf { display: none; } } /* the caption already says it, and the bar has no room for half a word */

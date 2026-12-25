@@ -1,0 +1,14 @@
+/* Nightprint (Off duty): the 1-bit glyph print sits under the real <img>, so the reveal lens and
+   keyboard focus (is-full) still show the colour photo over it. */
+.np-print, .np-motes, .np-qa {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  pointer-events: none; opacity: 0;
+  image-rendering: pixelated;
+}
+.np-print.is-on, .np-motes.is-on { opacity: 1; }
+.np-qa { opacity: 1; image-rendering: auto; }
+html.np-reduced .np-print { transition: opacity 300ms ease; }
+html:not(.grains-on) .np-print, html:not(.grains-on) .np-motes, html:not(.grains-on) .np-qa { display: none; }
+/* at rest the print owns its box: a hard Void edge covers the grain scatter along the box edge */
+html.grains-on .photo-box.np-rest { box-shadow: 0 0 0 3px var(--night, #060705); transition: box-shadow 300ms ease; }
+#off-duty .photo-box { transition: box-shadow 200ms ease; }

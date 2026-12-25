@@ -1,0 +1,44 @@
+/* Crimson eye gate (js/gate/eye.js).
+   Critical part first: this file is render blocking, so the page never paints before the gate exists.
+   Until the module decides (gate-on or gate-off on <html>), a black cover sits over the page. If the
+   module never runs, the cover lets go by itself after 3 s, so nobody gets stuck on black. */
+html:not(.gate-on):not(.gate-off)::before {
+  content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #000; pointer-events: none;
+  animation: eye-failsafe 0.3s linear 3s forwards;
+}
+@keyframes eye-failsafe { to { opacity: 0; visibility: hidden; } }
+
+html.gate-on, html.gate-on body { overscroll-behavior: none; }
+html.gate-on:not(.gate-burning) .cursor { display: none !important; }
+
+.eye-gate {
+  position: fixed; inset: 0; z-index: 2147483000; background: #000; overflow: hidden;
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+  cursor: none; contain: strict;
+}
+.eye-gate.is-burning { background: transparent; pointer-events: none; }
+.eye-gate.is-fading { opacity: 0; transition: opacity 400ms ease; }
+.eye-gate canvas { position: absolute; left: 0; top: 0; display: block; pointer-events: none; }
+.eye-gate .eye-fx { width: 100%; height: 100%; }
+
+/* the two quiet lines: hint and Skip (site type, not the art's mono) */
+.eye-gate .eye-ui {
+  position: absolute; bottom: calc(18px + env(safe-area-inset-bottom, 0px)); margin: 0;
+  font: 500 14px/1.2 "Mona Sans", system-ui, sans-serif; letter-spacing: 0; color: #b9a9a6;
+  transition: opacity 500ms ease; z-index: 2;
+}
+.eye-gate .eye-hint { left: 50%; transform: translateX(-50%); opacity: 0; color: #e9dcda; white-space: nowrap; }
+.eye-gate .eye-hint.is-on { opacity: 1; }
+/* Skip sits on a flat black plate, so it stays readable once the fire spreads under it */
+.eye-gate .eye-skip {
+  right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); padding: 8px 8px; cursor: pointer;
+  background: #000; border: 0; color: #b9a9a6; font: 500 14px/1.2 "Mona Sans", system-ui, sans-serif;
+  text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgba(185, 169, 166, 0.45);
+}
+.eye-gate .eye-skip:hover { color: #fff; }
+.eye-gate .eye-skip:focus-visible { outline: 1px solid #e9dcda; outline-offset: 2px; }
+.eye-gate.is-out .eye-ui { opacity: 0; pointer-events: none; }
+@media (max-width: 520px) {
+  .eye-gate .eye-ui { bottom: calc(14px + env(safe-area-inset-bottom, 0px)); }
+  .eye-gate .eye-skip { right: 6px; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+}

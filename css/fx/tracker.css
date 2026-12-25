@@ -1,0 +1,8 @@
+/* tracker: the Mocklytics instrument. One fixed canvas right after #grains: above the grains (same
+   z 0, later in the DOM), below main (z 1), so page text always sits on top. Never takes pointer events. */
+.trk {
+  position: fixed; left: 0; top: 0; width: 100vw; height: 100vh; height: 100lvh;
+  z-index: 0; pointer-events: none; display: block;
+}
+html:not(.grains-on) .trk { display: none; }
+.trk.trk-off { display: none; }

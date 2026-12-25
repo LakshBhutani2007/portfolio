@@ -1,0 +1,10 @@
+/* feel: squash and stretch, magnet, origin-aware dotted links */
+.btn.fx-press { transform: scale(0.97); transition: transform 90ms cubic-bezier(0.3, 0, 0.6, 1); }
+.btn.fx-pop { animation: fx-pop 320ms cubic-bezier(0.23, 1, 0.32, 1); }
+@keyframes fx-pop { 0% { transform: scale(0.97); } 45% { transform: scale(1.02); } 100% { transform: none; } }
+.fx-mag { display: inline-block; translate: none; transform: var(--mag, none); transition: transform 380ms cubic-bezier(0.25, 1.4, 0.4, 1); }
+.btn.fx-mag.fx-press { transform: var(--mag, none) scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .dots:hover { background-position: calc(var(--dir, 1) * 10px) 100%; }
+  .nav-links a:hover { background-position: calc(var(--dir, 1) * 10px) 100%; }
+}

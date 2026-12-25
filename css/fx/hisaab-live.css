@@ -1,0 +1,114 @@
+/* hisaab-live: the Hisaab ledger as a working copy of the workbook */
+
+/* caption with a reset that only appears once you have changed something */
+.hl-cap { position: relative; padding-right: 64px; }
+.hl-reset {
+  position: absolute; right: 0; top: 0; font-size: var(--fs-small); font-stretch: 108%; font-weight: 600; color: var(--ink);
+  background: radial-gradient(circle, currentColor 0.9px, transparent 1.3px) repeat-x 0 100% / 5px 3px;
+  padding-bottom: 4px;
+  opacity: 0; transform: translateY(4px); pointer-events: none;
+  transition: opacity 200ms ease, transform 260ms var(--ease-out);
+}
+.hl-reset::after { content: ""; position: absolute; inset: -10px -8px; }
+.hl-cap.is-dirty .hl-reset { opacity: 1; transform: none; pointer-events: auto; }
+
+/* package: a tape under a fixed needle */
+.hl-pkg { position: relative; margin: 2px 0 6px; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; -webkit-tap-highlight-color: transparent; }
+html.has-cursor .hl-pkg, html.has-cursor .hl-pkg label, html.has-cursor .hl-x { cursor: ew-resize; }
+.hl-pkg-row { display: flex; align-items: baseline; justify-content: space-between; column-gap: 24px; }
+.hl-pkg-l { font-size: var(--fs-small); font-stretch: 108%; font-weight: 520; letter-spacing: 0.01em; color: var(--ink-2); cursor: inherit; }
+.hl-pkg-v, .hl-x { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hl-x, .hl-cw { background: radial-gradient(circle, var(--ink-2) 0.9px, transparent 1.3px) repeat-x 0 100% / 5px 3px; padding-bottom: 3px; }
+.hl-pkg-v { font-size: var(--fs-body); font-stretch: 110%; line-height: 1.55; color: var(--ink); }
+.hl-unit { color: var(--ink-2); }
+.hl-ruler { position: relative; height: 24px; margin-top: 2px; overflow: hidden; }
+.hl-tape { position: absolute; left: 0; top: 0; will-change: transform; }
+.hl-tape svg { display: block; overflow: visible; }
+.hl-t1 { stroke: var(--ink-3); stroke-width: 1; fill: none; }
+.hl-t2 { stroke: var(--ink-2); stroke-width: 1; fill: none; }
+.hl-def { fill: var(--sodium); }
+.hl-tl { fill: var(--ink-3); font-size: 13px; font-stretch: 100%; font-weight: 520; text-anchor: middle; transition: opacity 160ms ease; }
+.hl-tl.is-off { opacity: 0; }
+.hl-needle { position: absolute; left: 50%; top: 0; width: 2px; height: 13px; margin-left: -1px; background: var(--sodium); transform-origin: 50% 0; transition: transform 240ms var(--ease-out); }
+.hl-pkg.is-drag .hl-needle { transform: scaleX(1.5); }
+.hl-pkg.is-focus .hl-ruler { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* the real inputs, kept for keyboards and screen readers */
+.hl-in {
+  position: absolute !important; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; opacity: 0;
+}
+
+/* inline scrubber: the extra prepayment inside the EMI line */
+.hl-x { position: relative; display: inline-block; color: var(--ink); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: ew-resize; -webkit-tap-highlight-color: transparent; }
+.hl-x::after { content: ""; position: absolute; inset: -10px -8px; }
+.hl-x.is-focus { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hl-x.is-drag, .hl-pkg.is-drag .hl-pkg-v { color: var(--sodium); }
+
+/* ledger rows */
+.hl-ledger dt { min-width: 0; }
+.hl-ledger dd .odo { --lh: 1.55em; }
+.hl-ledger .total dd { line-height: 1.12; padding-top: 9px; }
+.hl-ledger .total dd .odo { --lh: 1.12em; }
+.hl-ledger .total dt { align-self: end; padding-bottom: 9px; }
+.ledger .minus dd.hl-note::before { content: none; }
+.hl-ledger dd.hl-note { grid-column: 1 / -1; text-align: left; padding: 0; font-size: var(--fs-small); font-stretch: 108%; font-weight: 520; letter-spacing: 0.01em; line-height: 1.4; }
+.hl-ledger dd.hl-note { display: grid; margin: -6px 0 0; padding-bottom: 6px; color: var(--ink-2); }
+.hl-ledger dd.hl-note.is-warn { color: var(--taillight); }
+/* the city word, with a real select over it */
+.hl-cw { position: relative; display: inline-block; color: var(--ink); white-space: nowrap; }
+.hl-sel {
+  position: absolute; left: -6px; top: -6px; width: calc(100% + 12px); height: calc(100% + 12px);
+  opacity: 0; font-size: 16px; appearance: none; -webkit-appearance: none; border: 0; border-radius: 0; background: none; color: inherit; cursor: pointer;
+}
+html.has-cursor .hl-sel { cursor: pointer; }
+.hl-cw.is-focus { outline: 2px solid var(--ink); outline-offset: 3px; }
+.hl-sel option { color: #060705; background: #EEF0EC; }
+
+.hl-ledger .hl-total.is-short dt, .hl-ledger .hl-total.is-short dd { color: var(--taillight); }
+
+/* rolling figures: every character is a clipped slot; digits ride a 0 to 9 column */
+.odo { display: inline-block; white-space: nowrap; vertical-align: top; height: var(--lh, 1.55em); line-height: var(--lh, 1.55em); }
+.hl-pkg-v .odo, .hl-x .odo { --lh: 1.55em; }
+.od { display: inline-block; vertical-align: top; height: var(--lh, 1.55em); overflow: clip; }
+.od-c { display: block; }
+.od-d .od-c { transform: translate3d(0, calc(var(--d, 0) * -1 * var(--lh, 1.55em)), 0); transition: transform 460ms cubic-bezier(0.2, 0.9, 0.25, 1); }
+.od-d .od-c > span { display: block; height: var(--lh, 1.55em); text-align: center; }
+.od.od-new { animation: od-new 320ms var(--ease-out) both; }
+@keyframes od-new { from { opacity: 0; transform: translateY(0.35em); } to { opacity: 1; transform: none; } }
+.hl-cur { color: inherit; }
+
+/* words that change */
+.sw { display: inline-grid; }
+.sw-i { grid-area: 1 / 1; transition: transform 380ms var(--ease-out), opacity 260ms ease; }
+.sw-i.sw-from { transform: translateY(0.55em); opacity: 0; transition: none; }
+.sw-i.sw-out { transform: translateY(-0.55em); opacity: 0; }
+.hl-note .sw-i { grid-area: 1 / 1; }
+
+/* entry, in step with the page's own ledger animation */
+html.js .ledger-wrap.is-shown .hl-pkg { animation: ledger-in 600ms var(--ease-out) both; }
+html.js .ledger-wrap.is-shown .hl-ledger > div:nth-child(1) > * { animation-delay: 90ms; }
+html.js .ledger-wrap.is-shown .hl-ledger > div:nth-child(2) > * { animation-delay: 180ms; }
+html.js .ledger-wrap.is-shown .hl-ledger > div:nth-child(3) > * { animation-delay: 270ms; }
+html.js .ledger-wrap.is-shown .hl-ledger > div:nth-child(4) > * { animation-delay: 360ms; }
+html.js .ledger-wrap.is-shown .hl-ledger > div:nth-child(5) > * { animation-delay: 540ms; }
+
+/* tight layouts (short desktop windows, phones): rows close up and the paragraph keeps its last sentence */
+.hl-tight .hl-more-a { display: none; }
+.hl-tight .hl-ledger dt, .hl-tight .hl-ledger dd { padding-top: 4px; padding-bottom: 4px; }
+.hl-tight .hl-ledger .total dd { padding-top: 7px; }
+.hl-tight .hl-ledger .total dt { padding-bottom: 7px; }
+.hl-tight .ledger-cap { margin-bottom: 6px; }
+.hl-tight .hl-pkg { margin-bottom: 4px; }
+.hl-tight .ledger-more { margin-top: 10px; text-wrap: balance; }
+.hl-tight .cta { margin-top: 16px; }
+@media (max-height: 760px) and (min-width: 1000px) { .hl-on .hl-ledger dt, .hl-on .hl-ledger dd { padding-top: 4px; padding-bottom: 4px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .od-d .od-c, .sw-i, .hl-reset, .hl-needle { transition: none !important; }
+  .od.od-new { animation: none; }
+}
+html.reduced .od-d .od-c, html.reduced .sw-i { transition: none !important; }
+html.reduced .od.od-new { animation: none; }
+/* "Living well in Delhi NCR" stays one line beside its figure (it fits every city at 1024 and up) */
+.hl-ledger .hl-city dt { white-space: nowrap; }

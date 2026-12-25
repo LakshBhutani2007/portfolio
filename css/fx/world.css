@@ -1,0 +1,30 @@
+/* world: the rendered scenes, between the grains and the page */
+#world { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: none; }
+#world.is-on { display: block; }
+#world.is-over { mix-blend-mode: screen; }
+
+/* photos drawn by the engine get a second, finer layer of grains once they settle, so they read at rest */
+html.grains-on .photo img.ht.set { opacity: 0; transition: opacity 220ms ease; }
+html.grains-on .photo.is-set img.ht.set { opacity: 1; transition: opacity 900ms ease; }
+
+html.grains-on .photo-city img.ht.set { filter: saturate(0.95) brightness(1.05) contrast(1.05); }
+@media (min-width: 1000px) {
+  html.grains-on .photo-city::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 700ms ease;
+    background: linear-gradient(to left, rgba(6,7,5,0.88) 0%, rgba(6,7,5,0.74) 34%, rgba(6,7,5,0) 60%); }
+  html.grains-on .photo-city.is-set::after { opacity: 1; }
+}
+.heap-btn, .heap-canvas { background: transparent !important; }
+@media (max-width: 599px) { html[data-scene="receipts"] .jy-label { display: none; } }
+@media (max-width: 599px) { .heap { transition: opacity 260ms ease; } html.in-story .heap { opacity: 0; pointer-events: none; } }
+@media (max-width: 599px) and (min-height: 700px) {
+  /* a taller crop of the pond, wider than the screen, so the page has no hole in it */
+  #beyond .photo-monet { width: min(178vw, calc((100svh - 480px) * 1400 / 920)); min-width: 100vw; margin-left: calc(50% - min(178vw, calc((100svh - 480px) * 1400 / 920)) / 2); }
+  #now .photo-suit { width: min(100%, calc((100svh - 476px) * 0.8)); justify-self: start; align-self: end; margin-top: 14px; }
+}
+#beyond .stage { overflow: hidden; }
+@media (min-width: 1000px) and (max-height: 760px) { html[data-scene="now"] .jy, html[data-scene="receipts"] .jy { visibility: hidden; } }
+@media (max-width: 599px) and (min-height: 700px) {
+  /* the intro portrait fills the top half: his profile on the left, the lit skyline on the right */
+  #intro .photo-city { --cw: calc((100svh - 450px) * 1260 / 711); width: max(100vw, var(--cw)); margin-left: calc(-1 * var(--m) - min(var(--cw) * 0.1, var(--cw) - 100vw)); max-width: none; }
+  #intro .stage { overflow: hidden; }
+}
