@@ -43,7 +43,7 @@ export function init(site) {
 
   /* behind the eye: the page is covered, so nothing has to wait for a quiet moment. Three chapters at a time, because their downloads overlap */
   const all = [...new Set(secs.map((s) => MAP[s.id]).filter(Boolean))], first = () => all.slice(0, keep > secs.length ? all.length : keep + 1); let ahead = first(), lanes = 0, told = -1, run = 0;
-  const report = () => { let n = 0, f = 0; ahead.forEach((id, j) => { if (w.ready(id) || (loaded.has(id) && tries.get(id) >= 3)) { n++; if (j < FIRST) f++; } }); if (n === told) return; told = n; window.__w3built = { p: n / ahead.length, may: f >= Math.min(FIRST, ahead.length), full: n === ahead.length, left: ahead.filter((id) => !w.ready(id)) }; dispatchEvent(new CustomEvent('w3:built', { detail: window.__w3built })); };
+  const report = () => { let n = 0, f = 0; ahead.forEach((id, j) => { if (w.ready(id) || (loaded.has(id) && tries.get(id) >= 3)) { n++; if (j < FIRST) f++; } }); if (n === told) return; told = n; window.__w3built = { p: n / ahead.length, may: f >= Math.min(FIRST, ahead.length), full: n === ahead.length }; dispatchEvent(new CustomEvent('w3:built', { detail: window.__w3built })); };
   const lane = async () => { const g = run; lanes++; try { for (;;) { const id = ahead.find((x) => !loaded.has(x)); if (g !== run || !id || !window.__w3hold) return; await load(id); if (g === run) report(); } } finally { if (g === run) lanes--; dirty = true; } }; // run: the GPU was lost and everything starts again
   const behind = () => { w.moving = false; while (lanes < 3 && ahead.some((id) => !loaded.has(id))) lane(); w.pump(window.__w3eyeHere ? 7 : 34); report(); }; // the eye has a thread of its own on most phones; where it has not, it keeps most of the frame
 
